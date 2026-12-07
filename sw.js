@@ -309,8 +309,13 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(
       fetch(fresh(req.url))
         .then((res) => {
-          const copy = res.clone();
-          caches.open(VERSION).then((c) => c.put('./index.html', copy));
+          /* Only the app shell may become the cached shell: opening a
+             standalone page such as /privacy.html must not replace it. */
+          const isShell = url.pathname === '/' || url.pathname === '/index.html';
+          if (isShell && res.ok) {
+            const copy = res.clone();
+            caches.open(VERSION).then((c) => c.put('./index.html', copy));
+          }
           return res;
         })
         .catch(() => caches.match('./index.html').then((r) => r || caches.match('./')))
