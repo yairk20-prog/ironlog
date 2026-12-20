@@ -295,7 +295,7 @@ async function main() {
     !out.parkCountsAsPlan && `a park day must advance the rotation (${cursorBefore} → ${out.cursorAfterPark})`,
     out.parkRecord?.offPlan !== false && 'the park workout was saved as off-plan',
     !out.staleVenueIgnored && 'yesterday\'s venue leaked into today',
-    out.cardioCards !== 7 && `expected seven cardio programs, found ${out.cardioCards}`,
+    out.cardioCards !== 8 && `expected eight cardio programs, found ${out.cardioCards}`,
     !/ריצה-הליכה/.test(out.cardioFeatured || '') && `"a bit over" should be offered run-walk first (${out.cardioFeatured})`,
     out.hiitOutline < 3 && 'the program sheet shows no outline',
     out.runZone !== 'חימום' && `a run should start warming up (${out.runZone})`,

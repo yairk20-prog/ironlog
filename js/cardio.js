@@ -23,6 +23,7 @@ export const ZONES = {
   run: { name: 'ריצה', color: '#34D06A' },
   steady: { name: 'קצב יציב', color: '#34D06A' },
   hard: { name: 'מאמץ', color: '#FF4D6D' },
+  climb: { name: 'עלייה', color: '#FF8A3D' },
   recover: { name: 'התאוששות', color: '#4DA3FF' },
   rest: { name: 'מנוחה', color: '#4DA3FF' },
   cool: { name: 'שחרור', color: '#B98BFF' }
@@ -127,6 +128,36 @@ export const CARDIO = {
       ]),
       ph('הליכה ומתיחת תאומים', 3, 'cool', '')
     ]
+  },
+  spin: {
+    id: 'spin', name: 'ספינינג', pic: 'cardio_bike', outdoor: false, level: 'בינוני',
+    desc: 'עליות בהתנגדות גבוהה וספרינטים קצרים על אופני כושר — שיעור ספינינג, רק בלי מדריך.',
+    /* Compendium: stationary cycling moderate 6.8, vigorous 8.8, very vigorous 11. */
+    met: { warm: 4.0, climb: 8.8, hard: 11.0, recover: 4.8, cool: 3.5 },
+    /* Two dozen phases read better as the rounds they are. */
+    outline: (d) => [
+      'רכיבה קלה בישיבה · 06:00',
+      `${scaled(3, d, 2)} סבבים, 8 דקות כל סבב:`,
+      'עלייה בישיבה 2 דק׳ · עלייה בעמידה 1 דק׳ · התאוששות 1 דק׳',
+      'ספרינט 30 שנ׳ · התאוששות 1:30 · ספרינט 30 שנ׳ · התאוששות 1:30',
+      'רכיבה נינוחה ושחרור · 05:00'
+    ],
+    build: (d) => {
+      const rounds = scaled(3, d, 2);
+      return [
+        ph('רכיבה קלה בישיבה', 6, 'warm', 'התנגדות קלה, בין 80 ל-90 סיבובים לדקה, גב ישר'),
+        ...reps(rounds, (r) => [
+          ph('עלייה בישיבה', 2, 'climb', `סבב ${r + 1} מתוך ${rounds} — להוסיף התנגדות, קצב איטי (בין 60 ל-70 סיבובים), לשבת`),
+          ph('עלייה בעמידה', 1, 'climb', 'עוד קצת התנגדות, לעמוד, ירכיים מעל הדוושות'),
+          ph('התאוששות', 1, 'recover', 'להוריד התנגדות, לסובב קל ולנשום'),
+          ph('ספרינט', 0.5, 'hard', 'התנגדות בינונית, בישיבה, מהר ככל שאפשר'),
+          ph('התאוששות', 1.5, 'recover', 'התנגדות קלה, להוריד דופק'),
+          ph('ספרינט', 0.5, 'hard', 'עוד אחד — כל הכוח עד הסוף'),
+          ph('התאוששות', 1.5, 'recover', r < rounds - 1 ? 'עוד מעט העלייה הבאה' : 'כמעט סיימת')
+        ]),
+        ph('רכיבה נינוחה ושחרור', 5, 'cool', 'התנגדות קלה, קצב נינוח, להוריד דופק')
+      ];
+    }
   },
   machine: {
     id: 'machine', name: 'מכשיר אירובי', pic: 'cardio_bike', outdoor: false, level: 'לכל רמה',
