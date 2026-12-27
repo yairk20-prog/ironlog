@@ -16,6 +16,7 @@ import * as db from './db.js';
 import { getExercise } from './exercises.js';
 import { goalList, planDays } from './programs.js';
 import { fmtDuration, fmtTime, todayISO } from './logic.js';
+import { phaseGuide } from './guidance.js';
 
 export const ZONES = {
   warm: { name: 'חימום', color: '#FFC93D' },
@@ -23,6 +24,7 @@ export const ZONES = {
   run: { name: 'ריצה', color: '#34D06A' },
   steady: { name: 'קצב יציב', color: '#34D06A' },
   hard: { name: 'מאמץ', color: '#FF4D6D' },
+  climb: { name: 'טיפוס', color: '#FF8A3D' },
   recover: { name: 'התאוששות', color: '#4DA3FF' },
   rest: { name: 'מנוחה', color: '#4DA3FF' },
   cool: { name: 'שחרור', color: '#B98BFF' }
@@ -128,6 +130,30 @@ export const CARDIO = {
       ph('הליכה ומתיחת תאומים', 3, 'cool', '')
     ]
   },
+  /* Indoor cycling the way a spinning class runs it: climbs (heavy, slow)
+     and sprints (lighter, fast) with easy pedalling between — and for every
+     part, how far to turn the knob and how fast to pedal (guidance.js). */
+  spin: {
+    id: 'spin', name: 'ספינינג', pic: 'cardio_bike', outdoor: false, level: 'בינוני',
+    desc: 'טיפוסים כבדים וספרינטים קצרים על אופני ספינינג או אופני כושר — ולכל חלק כתוב כמה התנגדות לשים ובאיזה קצב לדווש.',
+    met: { warm: 4.5, climb: 9, hard: 11, recover: 5, cool: 3.5 },
+    build: (d) => {
+      const rounds = scaled(4, d, 2);
+      const out = [ph('חימום', 5, 'warm', 'התנגדות קלה, דיווש רציף — לחמם ברכיים')];
+      for (let r = 0; r < rounds; r++) {
+        out.push(
+          r % 2
+            ? ph('טיפוס בעמידה', 2, 'climb', 'לעמוד על הדוושות, ירכיים מעל האוכף, התנגדות כבדה')
+            : ph('טיפוס בישיבה', 3, 'climb', 'לשבת עמוק, גב ישר, לדחוף מהעקב — התנגדות כבדה, קצב איטי ויציב'),
+          ph('דיווש קל', 1, 'recover', 'להוריד התנגדות, לנשום'),
+          ph('ספרינט', 0.5, 'hard', 'מהר ככל שאפשר בשליטה — עם מספיק התנגדות'),
+          ph('דיווש קל', 1.5, 'recover', r < rounds - 1 ? `עוד ${rounds - r - 1} סבבים` : 'הסבב האחרון מאחוריך')
+        );
+      }
+      out.push(ph('שחרור', 5, 'cool', 'כמעט בלי התנגדות, להוריד דופק'));
+      return out;
+    }
+  },
   machine: {
     id: 'machine', name: 'מכשיר אירובי', pic: 'cardio_bike', outdoor: false, level: 'לכל רמה',
     desc: 'אופניים, אליפטיקל, חתירה או הליכון — עומס קבוע וידידותי למפרקים.',
@@ -212,16 +238,17 @@ export function cardioElapsed(run, now = Date.now()) {
 
 const EASY = new Set(['rest', 'walk', 'recover']);
 
-/** The words for arriving at a phase. */
-export function cueFor(phase, next) {
+/** The words for arriving at a phase — with what to set on the machine, if any. */
+export function cueFor(phase, next, run = null) {
   const z = ZONES[phase.zone] || ZONES.steady;
+  const short = run ? phaseGuide(phase, run).short : '';
   const lead = EASY.has(phase.zone) ? 'עוברים למנוחה'
     : phase.zone === 'cool' ? 'שחרור — כמעט סיימת'
       : phase.zone === 'warm' ? 'חימום'
         : 'משנים קצב';
   return {
     title: `${lead}: ${phase.label}`,
-    body: `${z.name} · ${fmtTime(phase.seconds)}${next ? ` · אחר כך: ${next.label}` : ''}`
+    body: `${z.name} · ${fmtTime(phase.seconds)}${short ? ` · ${short}` : ''}${next ? ` · אחר כך: ${next.label}` : ''}`
   };
 }
 
@@ -238,7 +265,7 @@ export function upcomingCues(run, now = Date.now(), horizon = Infinity) {
   const out = [];
   let t = 0;
   run.phases.forEach((phase, i) => {
-    if (i > 0) out.push({ id: `${run.id}:${i}`, at: zero + t * 1000, ...cueFor(phase, run.phases[i + 1]) });
+    if (i > 0) out.push({ id: `${run.id}:${i}`, at: zero + t * 1000, ...cueFor(phase, run.phases[i + 1], run) });
     t += phase.seconds;
   });
   out.push({ id: `${run.id}:end`, at: zero + t * 1000, title: 'סיימת את האימון', body: 'כל הכבוד — אפשר לשמור אותו באפליקציה' });

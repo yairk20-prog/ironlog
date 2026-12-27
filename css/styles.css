@@ -1649,7 +1649,7 @@ body.no-tabs .timer-dock{bottom:calc(var(--safe-b) + 14px)}
 .cardio-media img{object-fit:cover !important}
 .cardio-media.paused{filter:grayscale(1) brightness(.55)}
 .cardio-head{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}
-.zone-pill{
+.zone-pill,.howto-pill{
   padding:4px 11px;font-size:11px;font-weight:900;letter-spacing:.1em;
   background:var(--zone);color:#000;
 }
@@ -1717,3 +1717,19 @@ body.no-tabs .timer-dock{bottom:calc(var(--safe-b) + 14px)}
 .qp-check.ok .gps-dot{background:var(--ok)}
 .qp-check.warn .gps-dot{background:var(--warn)}
 .qp-check.bad .gps-dot{background:var(--bad,#FF4D6D)}
+
+/* ---- how much: cardio settings per phase, strength load guide (js/guidance.js) ---- */
+.cardio-guide{display:flex;flex-direction:column;gap:6px;width:100%;max-width:440px;margin:0 auto;padding:12px 14px;background:var(--surface-2);border:1px solid var(--line)}
+.cg-row{display:flex;gap:10px;align-items:baseline;justify-content:space-between;font-size:13px;line-height:1.45}
+.cg-k{color:var(--text-3);font-weight:700;flex:none;font-size:12px}
+.cg-v{color:var(--text);font-weight:800;text-align:end}
+.howto-zone{display:flex;flex-direction:column;gap:5px;padding:10px 0;border-top:1px solid var(--line)}
+.howto-zone .howto-pill{align-self:flex-start}
+.howto-tips li{font-size:12.5px;line-height:1.6}
+.load-link{display:flex;align-items:center;gap:6px;align-self:flex-start;margin-top:8px;font-size:13px;font-weight:800;color:var(--accent);background:none;border:0;padding:4px 0;cursor:pointer}
+.load-start{display:flex;align-items:center;gap:10px;padding:12px;background:var(--surface-2);border:1px solid var(--accent)}
+.load-start small{display:block;font-size:12px;font-weight:700;margin-bottom:2px}
+.load-start b{display:block;font-size:18px}
+.load-block h4{margin:0 0 6px;font-size:14px}
+.load-block ul{margin:0;padding-inline-start:18px;display:flex;flex-direction:column;gap:5px}
+.load-block li{font-size:13px;line-height:1.6;color:var(--text-2)}

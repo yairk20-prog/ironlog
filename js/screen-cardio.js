@@ -19,6 +19,7 @@ import {
   upcomingCues
 } from './cardio.js';
 import * as gps from './gps.js';
+import { phaseGuide, machineHowTo, machineOf } from './guidance.js';
 import * as timer from './timer.js';
 
 let LOOP = null;     // the 250 ms ticker
@@ -146,7 +147,7 @@ function programSheet(ctx, p) {
       const paint = () => {
         chips.replaceChildren(...Object.entries(p.variants).map(([id, v]) => el('button', {
           class: `chip${variant === id ? ' on' : ''}`,
-          onclick: () => { variant = id; paint(); }
+          onclick: () => { variant = id; paint(); paintHowTo(); }
         }, [thumb(v.pic, ''), el('span', { text: v.name })])));
       };
       paint();
@@ -159,6 +160,29 @@ function programSheet(ctx, p) {
     box.appendChild(p.outline
       ? el('div', { class: 'phase-outline' }, p.outline(ctx.settings.duration).map((t) => el('div', { text: t })))
       : phaseOutline(phases));
+
+    /* How hard, and what to set, for each kind of part in this session —
+       and how to read the machine. Repainted when the machine changes. */
+    const howTo = el('div', { class: 'card stack cardio-howto' });
+    function paintHowTo() {
+      const run = { program: p.id, variant };
+      const seen = new Set();
+      const kinds = phases.filter((ph) => (seen.has(ph.zone) ? false : seen.add(ph.zone)));
+      howTo.replaceChildren(
+        el('b', { class: 'qp-title', text: 'כמה עומס לשים' }),
+        ...kinds.map((ph) => {
+          const rows = phaseGuide(ph, run, ctx.settings).rows.filter((r) => r.k !== 'דופק (אם יש שעון)');
+          return el('div', { class: 'howto-zone' }, [
+            el('span', { class: 'howto-pill', style: { '--zone': (ZONES[ph.zone] || ZONES.steady).color }, text: (ZONES[ph.zone] || ZONES.steady).name }),
+            ...rows.map((r) => el('div', { class: 'cg-row' }, [el('span', { class: 'cg-k', text: r.k }), el('b', { class: 'cg-v', text: r.v })]))
+          ]);
+        }),
+        el('div', { class: 'field-label', text: machineOf(run) ? 'איך לקרוא את המכשיר' : 'איך למדוד מאמץ' }),
+        el('ul', { class: 'qp-steps howto-tips' }, machineHowTo(machineOf(run)).map((t) => el('li', { text: t })))
+      );
+    }
+    paintHowTo();
+    box.appendChild(howTo);
 
     if (p.outdoor) {
       const gpsRow = el('button', { class: 'opt on', onclick: () => {
@@ -348,6 +372,8 @@ function runView(ctx, run) {
   const label = el('h2', { class: 'cardio-label' });
   const clock = el('div', { class: 'cardio-clock num' });
   const cue = el('p', { class: 'cardio-cue' });
+  /* what to set and how hard it should feel — per phase (guidance.js) */
+  const guide = el('div', { class: 'cardio-guide' });
   const bar = el('div');
   const next = el('div', { class: 'cardio-next' });
   const stats = el('div', { class: 'cardio-stats' });
@@ -382,6 +408,10 @@ function runView(ctx, run) {
       zone.style.setProperty('--zone', z.color);
       label.textContent = at.phase.label;
       cue.textContent = at.phase.cue || '';
+      guide.replaceChildren(...phaseGuide(at.phase, run, s).rows.map((r) => el('div', { class: 'cg-row' }, [
+        el('span', { class: 'cg-k', text: r.k }),
+        el('b', { class: 'cg-v', text: r.v })
+      ])));
       const n = run.phases[at.i + 1];
       next.textContent = n ? `הבא: ${n.label} · ${fmtTime(n.seconds)}` : 'זה השלב האחרון';
     }
@@ -539,6 +569,7 @@ function runView(ctx, run) {
   return el('div', { class: 'cardio-run stack' }, [
     media,
     el('div', { class: 'cardio-head' }, [zone, label, clock, cue]),
+    guide,
     bar,
     next,
     stats,

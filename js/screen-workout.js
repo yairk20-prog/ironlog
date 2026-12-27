@@ -22,6 +22,7 @@ import {
   getNote, setNote, addFreeSlot
 } from './session.js';
 import { demo, thumb, exerciseDetail, hasImages } from './media.js';
+import { loadGuide, startingWeight } from './guidance.js';
 import { dayWater } from './food.js';
 
 /** In-memory view state for the session; rebuilt on every mount. */
@@ -293,7 +294,10 @@ function paintExercise() {
   pane.appendChild(hint);
   fillPrevHint(s.ex, hint);
 
-  /* today's target */
+  /* today's target — on a first session, with a real number to start from */
+  const firstTime = s.action === 'start' && !s.seconds && !isBodyweight(ex, s);
+  const start = firstTime ? startingWeight(ex, CTX.settings, range) : null;
+  const note = start ? `אימון ראשון — התחל בערך מ-${start.text}, ותקן לפי הסט הראשון` : (s.note || '');
   pane.appendChild(el('div', { class: 'target-box' }, [
     el('div', {}, [
       el('div', { class: 't-lbl', text: isBodyweight(ex, s) ? 'יעד להיום · משקל גוף' : 'יעד להיום' }),
@@ -305,15 +309,16 @@ function paintExercise() {
             ? (s.targetWeight ? `+${fmtW(s.targetWeight)} × ${s.targetReps}` : `${s.targetReps || range.min} חזרות`)
             : s.targetWeight
               ? `${fmtW(s.targetWeight)} × ${s.targetReps}`
-              : `${s.targetReps || range.min} חזרות`
-      })
+              : `${range.min}–${range.max} חזרות`
+      }),
+      el('button', { class: 'load-link', onclick: () => loadSheet(s, ex, range) }, [icon(ICONS.info, 15), 'כמה משקל וכמה חזרות?'])
     ]),
     el('div', { style: { textAlign: 'end', maxWidth: '52%' } }, [
       el('span', {
         class: `badge ${s.action === 'increase' ? 'ok' : s.action === 'deload' ? '' : 'accent'}`,
         text: s.action === 'increase' ? 'עלייה' : s.action === 'deload' ? 'הורדה' : s.action === 'start' ? 'חדש' : 'שמירה'
       }),
-      el('div', { class: 'tiny dim', style: { marginTop: '4px' }, text: s.note || '' })
+      el('div', { class: 'tiny dim', style: { marginTop: '4px' }, text: note })
     ])
   ]));
 
@@ -387,6 +392,40 @@ async function fillPrevHint(exId, box) {
   box.appendChild(el('span', { text: `פעם קודמת (${when}):` }));
   prev.forEach((p) => {
     box.appendChild(el('b', { class: 'num', text: `${p.weight_kg ? round2(p.weight_kg) : (getExercise(exId)?.cat === 'Bodyweight' ? 'גוף' : 0)}×${p.reps}` }));
+  });
+}
+
+/* ---------- how much weight, how many reps ---------- */
+
+/**
+ * The whole answer for this exercise: today's sets and reps, how to tell
+ * the weight is right, where to start (first time) or why today's weight
+ * (later), what the weight field means for this equipment.
+ */
+function loadSheet(s, ex, range) {
+  const g = loadGuide({ exercise: ex, slot: s, range, settings: CTX.settings, step: stepFor(ex, CTX.settings) });
+  openSheet(`כמה משקל וחזרות · ${ex.name}`, (close) => {
+    const box = el('div', { class: 'stack load-guide' });
+    const untouched = !Array.from({ length: s.sets }, (_, i) => getLog(s.ex, i + 1)).some(Boolean) && !firstTypedWeight();
+    if (g.start && untouched) {
+      box.appendChild(el('div', { class: 'load-start' }, [
+        el('div', { class: 'grow' }, [el('small', { class: 'dim', text: 'נקודת התחלה' }), el('b', { class: 'num', text: g.start.text })]),
+        el('button', {
+          class: 'btn sm primary', onclick: async () => {
+            s.targetWeight = g.start.kg;
+            await saveWorkout(W);
+            close();
+            paintExercise();
+            toast(`הסטים מתחילים מ-${fmtW(g.start.kg)} — תקן לפי הסט הראשון`, 'ok');
+          }
+        }, ['התחל מזה'])
+      ]));
+    }
+    g.blocks.forEach((b) => box.appendChild(el('div', { class: 'load-block' }, [
+      el('h4', { text: b.h }),
+      el('ul', {}, b.lines.map((t) => el('li', { text: t })))
+    ])));
+    return box;
   });
 }
 
