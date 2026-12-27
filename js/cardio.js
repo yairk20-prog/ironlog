@@ -24,7 +24,7 @@ export const ZONES = {
   run: { name: 'ריצה', color: '#34D06A' },
   steady: { name: 'קצב יציב', color: '#34D06A' },
   hard: { name: 'מאמץ', color: '#FF4D6D' },
-  climb: { name: 'טיפוס', color: '#FF8A3D' },
+  climb: { name: 'עלייה', color: '#FF8A3D' },
   recover: { name: 'התאוששות', color: '#4DA3FF' },
   rest: { name: 'מנוחה', color: '#4DA3FF' },
   cool: { name: 'שחרור', color: '#B98BFF' }
@@ -130,28 +130,34 @@ export const CARDIO = {
       ph('הליכה ומתיחת תאומים', 3, 'cool', '')
     ]
   },
-  /* Indoor cycling the way a spinning class runs it: climbs (heavy, slow)
-     and sprints (lighter, fast) with easy pedalling between — and for every
-     part, how far to turn the knob and how fast to pedal (guidance.js). */
   spin: {
     id: 'spin', name: 'ספינינג', pic: 'cardio_bike', outdoor: false, level: 'בינוני',
-    desc: 'טיפוסים כבדים וספרינטים קצרים על אופני ספינינג או אופני כושר — ולכל חלק כתוב כמה התנגדות לשים ובאיזה קצב לדווש.',
-    met: { warm: 4.5, climb: 9, hard: 11, recover: 5, cool: 3.5 },
+    desc: 'עליות בהתנגדות גבוהה וספרינטים קצרים על אופני כושר — שיעור ספינינג, רק בלי מדריך.',
+    /* Compendium: stationary cycling moderate 6.8, vigorous 8.8, very vigorous 11. */
+    met: { warm: 4.0, climb: 8.8, hard: 11.0, recover: 4.8, cool: 3.5 },
+    /* Two dozen phases read better as the rounds they are. */
+    outline: (d) => [
+      'רכיבה קלה בישיבה · 06:00',
+      `${scaled(3, d, 2)} סבבים, 8 דקות כל סבב:`,
+      'עלייה בישיבה 2 דק׳ · עלייה בעמידה 1 דק׳ · התאוששות 1 דק׳',
+      'ספרינט 30 שנ׳ · התאוששות 1:30 · ספרינט 30 שנ׳ · התאוששות 1:30',
+      'רכיבה נינוחה ושחרור · 05:00'
+    ],
     build: (d) => {
-      const rounds = scaled(4, d, 2);
-      const out = [ph('חימום', 5, 'warm', 'התנגדות קלה, דיווש רציף — לחמם ברכיים')];
-      for (let r = 0; r < rounds; r++) {
-        out.push(
-          r % 2
-            ? ph('טיפוס בעמידה', 2, 'climb', 'לעמוד על הדוושות, ירכיים מעל האוכף, התנגדות כבדה')
-            : ph('טיפוס בישיבה', 3, 'climb', 'לשבת עמוק, גב ישר, לדחוף מהעקב — התנגדות כבדה, קצב איטי ויציב'),
-          ph('דיווש קל', 1, 'recover', 'להוריד התנגדות, לנשום'),
-          ph('ספרינט', 0.5, 'hard', 'מהר ככל שאפשר בשליטה — עם מספיק התנגדות'),
-          ph('דיווש קל', 1.5, 'recover', r < rounds - 1 ? `עוד ${rounds - r - 1} סבבים` : 'הסבב האחרון מאחוריך')
-        );
-      }
-      out.push(ph('שחרור', 5, 'cool', 'כמעט בלי התנגדות, להוריד דופק'));
-      return out;
+      const rounds = scaled(3, d, 2);
+      return [
+        ph('רכיבה קלה בישיבה', 6, 'warm', 'התנגדות קלה, בין 80 ל-90 סיבובים לדקה, גב ישר'),
+        ...reps(rounds, (r) => [
+          ph('עלייה בישיבה', 2, 'climb', `סבב ${r + 1} מתוך ${rounds} — להוסיף התנגדות, קצב איטי (בין 60 ל-70 סיבובים), לשבת`),
+          ph('עלייה בעמידה', 1, 'climb', 'עוד קצת התנגדות, לעמוד, ירכיים מעל הדוושות'),
+          ph('התאוששות', 1, 'recover', 'להוריד התנגדות, לסובב קל ולנשום'),
+          ph('ספרינט', 0.5, 'hard', 'התנגדות בינונית, בישיבה, מהר ככל שאפשר'),
+          ph('התאוששות', 1.5, 'recover', 'התנגדות קלה, להוריד דופק'),
+          ph('ספרינט', 0.5, 'hard', 'עוד אחד — כל הכוח עד הסוף'),
+          ph('התאוששות', 1.5, 'recover', r < rounds - 1 ? 'עוד מעט העלייה הבאה' : 'כמעט סיימת')
+        ]),
+        ph('רכיבה נינוחה ושחרור', 5, 'cool', 'התנגדות קלה, קצב נינוח, להוריד דופק')
+      ];
     }
   },
   machine: {

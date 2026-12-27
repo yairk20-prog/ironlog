@@ -3,7 +3,7 @@
    Keep VERSION in step with BUILD in js/version.js; tools/e2e10.mjs fails the
    build if they drift, because the number shown in Settings is the only way
    anyone can tell from a phone whether an update actually landed. */
-const VERSION = 'ironlog-v5.25.0';
+const VERSION = 'ironlog-v5.26.0';
 
 /* Every request for code goes out with the browser's HTTP cache bypassed.
    Without this the service worker's "network-first" rule is a lie: fetch()
@@ -310,8 +310,13 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(
       fetch(fresh(req.url))
         .then((res) => {
-          const copy = res.clone();
-          caches.open(VERSION).then((c) => c.put('./index.html', copy));
+          /* Only the app shell may become the cached shell: opening a
+             standalone page such as /privacy.html must not replace it. */
+          const isShell = url.pathname === '/' || url.pathname === '/index.html';
+          if (isShell && res.ok) {
+            const copy = res.clone();
+            caches.open(VERSION).then((c) => c.put('./index.html', copy));
+          }
           return res;
         })
         .catch(() => caches.match('./index.html').then((r) => r || caches.match('./')))

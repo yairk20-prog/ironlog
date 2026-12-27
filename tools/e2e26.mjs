@@ -171,7 +171,7 @@ async function main() {
     out.linkAfterStart !== 1 && 'the explanation link is gone after starting',
     out.overflowWorkout && 'the target box overflows at 360px',
     out.spinListed !== 1 && 'no spinning session in the cardio list',
-    !(out.howToZones.includes('טיפוס') && out.howToZones.includes('מאמץ')) && `spin zones explained: ${out.howToZones}`,
+    !(out.howToZones.includes('עלייה') && out.howToZones.includes('מאמץ')) && `spin zones explained: ${out.howToZones}`,
     !(/רמה 12–15 מתוך 20/.test(out.howTo) && /RPM/.test(out.howTo) && /כפתור בלי מספרים/.test(out.howTo)) && `spin how-to: ${out.howTo}`,
     !(/התנגדות/.test(out.runGuide) && /קצב דיווש/.test(out.runGuide) && /מאמץ/.test(out.runGuide) && /פעימות בדקה/.test(out.runGuide)) && `run guide: ${out.runGuide}`,
     !/רמה 3–5/.test(out.runGuide) && `warm-up resistance: ${out.runGuide}`,
