@@ -4,6 +4,7 @@
    and a muscle map of everything the session touched.
    ========================================================================== */
 
+import { ketli } from './ketli.js';
 import * as db from './db.js';
 import { el, icon, ICONS, emptyState } from './ui.js';
 import { muscleMap } from './anatomy.js';
@@ -29,7 +30,7 @@ export async function render(ctx) {
   const wrap = el('div', { class: 'stack' });
 
   wrap.appendChild(el('div', { class: 'summary-hero' }, [
-    el('div', { class: 's-mark' }, [icon(prs.length ? ICONS.target : ICONS.dumbbell, 30)]),
+    ketli(prs.length ? 'party' : 'proud'),
     el('h2', { text: prs.length ? `${prs.length} שיאים חדשים` : 'אימון הושלם' }),
     el('p', { text: `${w.name} · ${new Date(w.finished_at || Date.now()).toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long' })}` })
   ]));
@@ -118,7 +119,7 @@ async function cardioSummary(ctx, w) {
 
   return el('div', { class: 'stack' }, [
     el('div', { class: 'summary-hero' }, [
-      el('div', { class: 's-mark' }, [icon(ICONS.run, 30)]),
+      ketli('proud'),
       el('h2', { text: 'אירובי הושלם' }),
       el('p', { text: `${w.name} · ${new Date(w.finished_at).toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long' })}` })
     ]),

@@ -1,4 +1,4 @@
-/* v3 flows: login gate, demo player window, emoji-free chrome, square geometry,
+/* v3 flows: login gate, demo player window, emoji-free chrome, rounded geometry,
    anatomical muscle map. */
 import pw from 'playwright';
 import { LAUNCH, localOnly } from './launch.mjs';
@@ -6,7 +6,7 @@ import { LAUNCH, localOnly } from './launch.mjs';
 const { chromium } = pw;
 
 const ROOT = new URL('..', import.meta.url).pathname;
-const BASE = 'http://localhost:8777/index.html';
+const BASE = `http://localhost:${process.env.PORT || 8777}/index.html`;
 const shot = (p, n) => p.screenshot({ path: `${ROOT}tools/shots6/${n}.png` });
 const errors = [];
 const out = {};
@@ -114,19 +114,31 @@ async function main() {
   await shot(page, '05-home');
   out.homeEmoji = await visibleEmoji(page);
 
-  /* ---------- 3. geometry: nothing is rounded ----------
-     Since v5.27 the home screen ("היום") is deliberately playful — rounded
-     cards, Ketli, emoji — at the user's request; the rule still holds for
-     every screen that has not been redone yet. */
-  out.roundedElements = await page.evaluate(() => {
+  /* ---------- 3. geometry: nothing is square ----------
+     The design was square until v5.27; since v5.28 every card, button and
+     field on every screen is rounded, and the main action has a side to it. */
+  const squares = () => page.evaluate(() => {
     const bad = [];
-    document.querySelectorAll('.btn,.card,.chip,.list-link,.day-card,.ex-thumb,input').forEach((n) => {
-      if (n.closest('.home')) return;
-      const r = getComputedStyle(n).borderTopLeftRadius;
-      if (parseFloat(r) > 0.5) bad.push(`${n.className}:${r}`);
+    document.querySelectorAll('.btn,.card,.chip,.list-link,.day-card,.meal,.ex-thumb,.set,.target-box,.sect,input').forEach((n) => {
+      if (n.type === 'file' || n.type === 'checkbox' || !n.offsetWidth) return;
+      if (parseFloat(getComputedStyle(n).borderTopLeftRadius) < 4) bad.push(n.className || n.tagName);
     });
-    return bad.slice(0, 8);
+    return [...new Set(bad)].slice(0, 8);
   });
+  /* and nothing sticks out sideways on a narrow phone */
+  const wide = () => page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+  const full = page.viewportSize();
+  await page.setViewportSize({ width: 340, height: full.height });
+  out.tooWide = [];
+  out.squareElements = { home: await squares() };
+  for (const r of ['plan', 'nutrition', 'history', 'more', 'settings', 'library', 'cardio', 'coach', 'home']) {
+    await page.evaluate((x) => { location.hash = `#/${x}`; }, r);
+    await page.waitForTimeout(450);
+    out.squareElements[r] = await squares();
+    if (await wide()) out.tooWide.push(r);
+    if (r === 'plan') out.strayNull = await page.evaluate(() => /null|undefined/.test(document.querySelector('#view').innerText));
+  }
+  await page.setViewportSize(full);
 
   /* ---------- 4. the demo player: a loop and nothing else ---------- */
   await page.getByRole('button', { name: /התחל אימון/ }).click();
@@ -225,7 +237,9 @@ async function main() {
     out.workoutControls > 18 && `the workout screen has ${out.workoutControls} controls`,
     out.toolsSheetItems < 5 && 'the tools sheet lost its items',
     out.mmHeight < 120 && 'muscle map collapsed',
-    out.roundedElements.length && `rounded corners: ${out.roundedElements.join(', ')}`,
+    Object.values(out.squareElements).some((x) => x.length) && `square corners: ${JSON.stringify(out.squareElements)}`,
+    out.tooWide.length && `wider than a 340px screen: ${out.tooWide.join(', ')}`,
+    out.strayNull && 'the plan screen prints "null"',
     [...out.onbEmoji, ...out.homeEmoji, ...out.workoutEmoji, ...out.moreEmoji, ...out.planEmoji, ...out.nutritionEmoji]
       .filter((t) => EMOJI_RE.test(t)).length && 'emoji still rendered'
   ].filter(Boolean);

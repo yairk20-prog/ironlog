@@ -270,7 +270,7 @@ function weightCard(ctx, entries) {
   return el('div', { class: 'card stack weight-card' }, [
     el('div', { class: 'card-head' }, [
       el('h3', { text: 'משקל' }),
-      el('span', { class: 'badge', text: st.daysSinceLast === 0 ? 'נשקלת היום' : `לפני ${st.daysSinceLast} ימים` })
+      el('span', { class: 'badge', text: st.daysSinceLast === 0 ? 'נשקלת היום' : st.daysSinceLast === 1 ? 'נשקלת אתמול' : `לפני ${st.daysSinceLast} ימים` })
     ]),
     el('div', { class: 'w-top' }, [
       el('div', { class: 'w-now' }, [

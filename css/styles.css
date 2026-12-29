@@ -1,8 +1,9 @@
 /* ==========================================================================
    IRONLOG — design system
-   Flat black, square edges, heavy display type, photography that runs to the
-   edge of its container. Nothing is rounded: corners are 0, and the only
-   curves in the app are the ones in the photographs.
+   Black ground, heavy display type, and things that look good to press:
+   rounded cards, one colour for the main action, buttons with a body that
+   goes down under the finger. (Square until v5.27; the home screen went
+   first, the rest of the app followed in v5.28.)
    ========================================================================== */
 
 @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap');
@@ -10,19 +11,21 @@
 :root{
   /* ---- ink ---- */
   --bg:#000000;
-  --surface:#0B0B0C;
-  --surface-2:#141417;
-  --surface-3:#1F1F23;
-  --line:#2A2A30;
-  --line-soft:#191920;
+  --surface:#131318;
+  --surface-2:#1C1C23;
+  --surface-3:#292932;
+  --line:#33333E;
+  --line-soft:#24242C;
 
   --text:#FFFFFF;
   --text-2:#A7A7AE;
   --text-3:#6C6C75;
 
-  /* One accent, used for data and emphasis. Primary actions are white on
-     black — the strongest contrast the screen can make. */
+  /* One accent (the person's to change in settings), for data, emphasis and
+     the main action. -hi is the lit top of a button, -lo the side of it. */
   --accent:#FF5C00;
+  --accent-hi:#FF8A2E;
+  --accent-lo:#A83A00;
   --accent-ink:#140400;
   --accent-dim:rgba(255,92,0,.14);
 
@@ -31,10 +34,12 @@
   --warn:#FFC400;
   --bad:#FF3B30;
 
-  /* ---- geometry: square, everywhere ---- */
-  --r-s:0px;
-  --r-m:0px;
-  --r-l:0px;
+  /* ---- geometry ---- */
+  --r-s:10px;    /* icon tiles, thumbnails */
+  --r-m:14px;    /* fields, rows, small buttons */
+  --r-l:20px;    /* cards */
+  --r-btn:16px;
+  --r-pill:999px;
 
   --pad:clamp(16px,4.5vw,28px);
   --tab-h:clamp(58px,15vw,68px);
@@ -74,6 +79,14 @@
   --glow-white:0 6px 22px rgba(255,255,255,.18);
 }
 
+/* The two button tones follow whatever accent was picked. */
+@supports (color:color-mix(in srgb,red,blue)){
+  :root{
+    --accent-hi:color-mix(in srgb,var(--accent) 78%,#FFD9A0);
+    --accent-lo:color-mix(in srgb,var(--accent) 58%,#000);
+  }
+}
+
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
 
@@ -100,7 +113,7 @@ a.btn,a.chip,a.list-link{text-decoration:none;color:inherit}
 input,textarea,select{
   background:var(--surface-2);
   border:1px solid var(--line);
-  border-radius:0;
+  border-radius:var(--r-m);
   padding:13px 14px;width:100%;
   outline:none;
   font-weight:600;
@@ -112,28 +125,25 @@ input[type=number]::-webkit-outer-spin-button,
 input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
-svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:square;stroke-linejoin:miter}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* Glyphs drawn as shapes rather than strokes (play, pause, the Google mark). */
 svg.solid{fill:currentColor;stroke:none}
 
-/* The app is square, not flat: corners stay at 0 and depth comes from light.
-   Everything that sits on top of something else says so. */
+/* Depth comes from light: everything that sits on something else says so. */
 .card,.list-link,.day-card,.lib-card,.opt,.pick,.sect,.stepper,.streak-row,
 .rest-next,.rest-tip,.today-row,.ex-media,.set,.target-box{
   box-shadow:var(--lift-1);
 }
-.btn,.chip,.set-go,.step-btn,.glass,.plate-pick,.pick-tile,.pl-close,.rest-close,.theme-pick{
+.set-go,.step-btn,.glass,.plate-pick,.pick-tile,.pl-close,.rest-close,.theme-pick{
   box-shadow:var(--lift-2);
 }
-.btn.primary{box-shadow:var(--lift-2),var(--glow-white)}
-.btn.ok,.set.done .set-go{box-shadow:var(--lift-2),0 6px 22px rgba(40,209,124,.3)}
 .set.active .set-go,.pl-play,.rest-tip-ico{box-shadow:var(--lift-2)}
 
 /* Pressing pushes the object into the page rather than just tinting it. */
-.btn:active,.chip:active,.set-go:active,.step-btn:active,.glass:active,
+.chip:active,.set-go:active,.step-btn:active,.glass:active,
 .plate-pick:active,.pick-tile:active,.theme-pick:active{
   box-shadow:var(--lift-press);
-  transform:translateY(2px) scale(.985);
+  transform:translateY(2px) scale(.97);
 }
 .sheet-panel,.player,.rest-screen{box-shadow:var(--lift-3)}
 .topbar,.tabbar{box-shadow:0 8px 24px rgba(0,0,0,.6)}
@@ -142,7 +152,7 @@ svg.solid{fill:currentColor;stroke:none}
 h1,h2,h3{margin:0;font-weight:900;letter-spacing:-.03em;text-wrap:balance}
 
 /* Latin words and numbers get the uppercase treatment; Hebrew ignores it. */
-.eyebrow,.section-title,.day-card-tag,.onb-kicker,.hero-kicker{
+.eyebrow,.day-card-tag,.onb-kicker,.hero-kicker{
   text-transform:uppercase;letter-spacing:.16em;font-weight:800;
 }
 
@@ -259,10 +269,9 @@ body.timer-on.no-tabs .view{padding-bottom:calc(var(--safe-b) + 130px)}
 .row.between{justify-content:space-between}
 .grow{flex:1;min-width:0}
 .section-title{
-  margin:24px 0 4px;font-size:11px;color:var(--text-3);
+  margin:20px 2px 0;font-size:16px;font-weight:900;color:var(--text);letter-spacing:-.01em;
   display:flex;align-items:center;gap:10px;
 }
-.section-title::after{content:"";flex:1;height:1px;background:var(--line-soft)}
 .muted{color:var(--text-2)}
 .dim{color:var(--text-3)}
 .tiny{font-size:var(--fs-tiny)}
@@ -291,12 +300,22 @@ body.timer-on.no-tabs .view{padding-bottom:calc(var(--safe-b) + 130px)}
 }
 .btn:hover{border-color:var(--text-3)}
 .btn.full{width:100%}
-/* The strongest action on a black screen is white. */
-.btn.primary{background:var(--text);color:#000;border-color:var(--text);font-weight:900}
-.btn.primary:hover{background:#E6E6E6;border-color:#E6E6E6}
-.btn.ok{background:var(--ok);color:#00230F;border-color:var(--ok);font-weight:900}
-.btn.ghost{border-color:transparent;background:var(--surface-2)}
-.btn.danger{color:var(--bad);border-color:rgba(255,59,48,.4)}
+/* A button has a top and a side (--side); pressing it hides the side. The
+   main action is the accent, the rest are the same shape in grey. */
+.btn{
+  --side:#0D0D11;
+  border:0;border-radius:var(--r-btn);background:var(--surface-3);
+  box-shadow:0 4px 0 var(--side),0 1px 0 rgba(255,255,255,.08) inset;
+  transition:transform .08s var(--ease),box-shadow .08s var(--ease),background .14s var(--ease);
+}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--side),0 1px 0 rgba(255,255,255,.05) inset}
+.btn.primary{
+  --side:var(--accent-lo);
+  background:linear-gradient(180deg,var(--accent-hi),var(--accent));color:var(--accent-ink);font-weight:900;
+}
+.btn.ok{--side:#13804C;background:var(--ok);color:#00230F;font-weight:900}
+.btn.ghost{background:var(--surface-2)}
+.btn.danger{--side:#3A0E0B;color:#FF8A82;background:#4A1613}
 .btn.sm{min-height:var(--btn-h-sm);padding:0 clamp(12px,3.4vw,18px);font-size:var(--fs-tiny)}
 .btn[disabled]{opacity:.35;pointer-events:none}
 
@@ -315,7 +334,8 @@ body.timer-on.no-tabs .view{padding-bottom:calc(var(--safe-b) + 130px)}
   font-size:var(--fs-tiny);font-weight:700;color:var(--text-2);
   transition:all .13s var(--ease);
 }
-.chip.on{background:var(--text);border-color:var(--text);color:#000}
+.chip{border-radius:var(--r-pill)}
+.chip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 
 .badge{
   display:inline-flex;align-items:center;gap:5px;
@@ -323,7 +343,8 @@ body.timer-on.no-tabs .view{padding-bottom:calc(var(--safe-b) + 130px)}
   letter-spacing:.08em;text-transform:uppercase;
   background:var(--surface-3);color:var(--text-2);
 }
-.badge.accent{background:var(--accent);color:#000}
+.badge{border-radius:var(--r-pill);letter-spacing:.02em}
+.badge.accent{background:var(--accent);color:var(--accent-ink)}
 .badge.ok{background:var(--ok);color:#00230F}
 .badge.dim{background:transparent;color:var(--text-3)}
 
@@ -345,21 +366,21 @@ body.timer-on.no-tabs .view{padding-bottom:calc(var(--safe-b) + 130px)}
   transition:color .14s var(--ease);
 }
 .tab svg{width:clamp(20px,5.4vw,23px);height:clamp(20px,5.4vw,23px)}
-.tab.on{color:var(--text)}
-.tab.on::before{content:"";position:absolute;top:0;inset-inline:22%;height:2px;background:var(--accent)}
+.tab svg{box-sizing:content-box;padding:3px 15px;border-radius:var(--r-pill);transition:background .18s var(--ease)}
+.tab.on{color:var(--accent)}
+.tab.on svg{background:var(--accent-dim)}
 
 /* ---------- hero ---------- */
 .hero{
   position:relative;overflow:hidden;
-  margin-inline:calc(var(--pad) * -1);
-  min-height:clamp(300px,64vw,420px);
+  border-radius:var(--g-r);
+  min-height:clamp(270px,58vw,380px);
   display:flex;flex-direction:column;justify-content:flex-end;
   padding:var(--pad);
-  border-top:1px solid var(--line-soft);
-  border-bottom:1px solid var(--line-soft);
+  border:1px solid var(--line-soft);box-shadow:0 12px 36px var(--accent-dim);
   background:var(--surface);
 }
-/* Photography runs full-bleed; the copy sits on a gradient, never on the photo. */
+/* The photograph fills the card; the copy sits on a gradient, never on the photo. */
 .hero-bg{
   position:absolute;inset:0;width:100%;height:100%;
   object-fit:cover;object-position:center 28%;
@@ -694,7 +715,7 @@ body.rest-open{overflow:hidden}
 .rest-ring{width:100%;height:100%;transform:rotate(-90deg)}
 .rest-ring .rest-track{fill:none;stroke:var(--surface-3);stroke-width:6}
 .rest-ring .rest-progress{
-  fill:none;stroke:var(--accent);stroke-width:6;stroke-linecap:butt;
+  fill:none;stroke:var(--accent);stroke-width:6;stroke-linecap:round;
   transition:stroke-dashoffset .25s linear;
 }
 .rest-screen.done .rest-ring .rest-progress{stroke:var(--ok)}
@@ -809,7 +830,7 @@ body.player-open{overflow:hidden}
 .day-card-img img{width:100%;height:100%;object-fit:cover;display:block}
 .day-card-img::after{
   content:"";position:absolute;inset:0;
-  background:linear-gradient(to left,rgba(11,11,12,0),rgba(11,11,12,.95));
+  background:linear-gradient(to left,transparent,var(--surface));
 }
 .day-card-body{flex:1;min-width:0;padding:clamp(12px,3.4vw,18px);display:flex;flex-direction:column;justify-content:center;gap:5px}
 .day-card-tag{font-size:9.5px}
@@ -823,13 +844,13 @@ body.player-open{overflow:hidden}
 .sheet-panel{
   position:relative;width:100%;max-width:620px;
   max-height:90vh;display:flex;flex-direction:column;
-  background:var(--bg);border-top:2px solid var(--accent);
+  background:#0D0D11;border-radius:28px 28px 0 0;border-top:1px solid var(--line);
   padding-bottom:var(--safe-b);
   animation:up .26s var(--ease);
 }
 @keyframes up{from{transform:translateY(100%)}to{transform:none}}
 .sheet-panel{will-change:transform}
-.sheet-grab{display:block;width:44px;height:3px;background:var(--line);margin:12px auto 4px;flex:none}
+.sheet-grab{display:block;width:46px;height:5px;border-radius:5px;background:var(--line);margin:12px auto 4px;flex:none}
 .sheet-head{
   display:flex;align-items:center;gap:10px;
   padding:8px var(--pad) 12px;border-bottom:1px solid var(--line-soft);flex:none;
@@ -1063,7 +1084,7 @@ body.login-open{overflow:hidden}
 .add-done small{display:block;font-size:11px;color:var(--text-3);font-weight:600;margin-top:2px}
 
 .food-list{display:flex;flex-direction:column;gap:1px;background:var(--line-soft)}
-.food-list .section-title{background:var(--bg);margin:0;padding-top:4px}
+.food-list .section-title{background:#0D0D11;margin:0;padding:10px 2px 8px;font-size:14px}
 .food-row{display:flex;align-items:center;background:var(--surface)}
 .food-row-main{
   display:flex;align-items:center;gap:11px;flex:1;min-width:0;
@@ -1175,7 +1196,7 @@ body.login-open{overflow:hidden}
 .ring-dial{position:relative;width:min(100%,148px);aspect-ratio:1}
 .ring-dial svg{position:absolute;inset:0;width:100%;height:100%}
 .ring-track{fill:none;stroke:var(--surface-3);stroke-width:11}
-.ring-fill{fill:none;stroke-width:11;stroke-linecap:butt;transition:stroke-dashoffset .6s var(--ease)}
+.ring-fill{fill:none;stroke-width:11;stroke-linecap:round;transition:stroke-dashoffset .6s var(--ease)}
 .ring-center{
   position:absolute;inset:0;display:flex;flex-direction:column;
   align-items:center;justify-content:center;gap:2px;
@@ -1359,7 +1380,7 @@ svg.chart{direction:ltr}
 
 /* Collapsible settings group: a row until you open it. */
 .sect{background:var(--surface);border:1px solid var(--line-soft)}
-.sect + .sect{margin-top:-12px;border-top:0}
+.sect + .sect{margin-top:-2px}
 .sect-head{
   display:flex;align-items:center;gap:12px;width:100%;
   padding:15px 16px;text-align:start;color:var(--text);
@@ -1400,7 +1421,7 @@ svg.chart{direction:ltr}
 
 /* ---------- charts ---------- */
 .chart{width:100%;height:auto;display:block;overflow:visible;stroke:none;stroke-width:0}
-.chart .c-line{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linecap:butt;stroke-linejoin:miter}
+.chart .c-line{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .chart .c-area{stroke:none}
 .chart .c-dot{fill:var(--accent);stroke:var(--bg);stroke-width:2}
 .chart .c-grid{stroke:var(--line-soft);stroke-width:1;fill:none}
@@ -1643,7 +1664,7 @@ body.no-tabs .timer-dock{bottom:calc(var(--safe-b) + 14px)}
 
 /* ---------- cardio: running ---------- */
 .cardio-media{
-  position:relative;margin-inline:calc(var(--pad) * -1);
+  position:relative;border-radius:var(--g-r);
   height:clamp(170px,48vw,260px);background:#0C0C10;overflow:hidden;
 }
 .cardio-media img{object-fit:cover !important}
@@ -1736,12 +1757,10 @@ body.no-tabs .timer-dock{bottom:calc(var(--safe-b) + 14px)}
 
 /* ==========================================================================
    v5.27 — "היום" plays: Ketli, the level, rings, the week, the challenge,
-   badges. The home screen softens on purpose — rounded cards, colour, and
-   buttons with a body that presses down — while the rest of the app keeps
-   its square look until it is redone screen by screen.
+   badges. (The shapes it introduced are the whole app's since v5.28.)
    ========================================================================== */
 
-:root{--g-r:22px;--g-card:#131318;--g-card-line:#25252D;--g-or2:#FF9A3D;--g-blue:#3BA4FF;--g-green:#2BE08A;--g-purple:#A77BFF}
+:root{--g-r:22px;--g-card:var(--surface);--g-card-line:var(--line-soft);--g-or2:#FF9A3D;--g-blue:#3BA4FF;--g-green:#2BE08A;--g-purple:#A77BFF}
 
 /* ---- level + streak ---- */
 .g-head{display:flex;flex-direction:column;gap:10px}
@@ -1757,7 +1776,7 @@ body.no-tabs .timer-dock{bottom:calc(var(--safe-b) + 14px)}
 .g-lvl-txt small{display:block;font-size:12.5px;font-weight:800;color:var(--text)}
 .g-lvl-txt .g-xp-left{font-weight:600;color:var(--text-3);font-size:11px;margin-top:3px}
 .g-xp{height:8px;border-radius:8px;background:#24242C;margin-top:6px;overflow:hidden}
-.g-xp span{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,var(--accent),var(--g-or2));transition:width .6s var(--ease)}
+.g-xp span{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,var(--accent),var(--accent-hi));transition:width .6s var(--ease)}
 .g-fire{
   flex:none;background:linear-gradient(160deg,#3A1A06,#1A0C04);border:1px solid #5A2A0A;border-radius:16px;
   padding:7px 11px;text-align:center;color:inherit;min-width:74px
@@ -1815,18 +1834,9 @@ svg.ketli{stroke:none;stroke-linejoin:round}
 @keyframes g-pop{from{transform:scale(.85);opacity:.4}to{transform:scale(1);opacity:1}}
 .g-name{font-size:11.5px;font-weight:800;color:#C9B8FF;padding-inline-start:4px}
 
-/* ---- the home hero, rounded, with a button that has a body ---- */
-.home .hero{margin-inline:0;border-radius:var(--g-r);border:1px solid #2C1A10;min-height:clamp(270px,58vw,380px);box-shadow:0 12px 36px rgba(255,92,0,.14)}
-.home .hero .btn.primary,.home .btn.primary{
-  border:0;border-radius:18px;color:#1A0700;font-size:17px;
-  background:linear-gradient(180deg,#FF8A2E,#FF5C00);
-  box-shadow:0 5px 0 #A83A00,0 10px 24px rgba(255,92,0,.35);
-  transition:transform .08s var(--ease),box-shadow .08s var(--ease)
-}
-.home .btn.primary:hover{background:linear-gradient(180deg,#FF9440,#FF6610)}
-.home .btn.primary:active{transform:translateY(4px);box-shadow:0 1px 0 #A83A00,0 4px 12px rgba(255,92,0,.3)}
-.home .hero .btn:not(.primary){border-radius:16px;background:rgba(255,255,255,.06)}
-.home .venue-seg{border-radius:16px;overflow:hidden}
+.hero .btn.primary{font-size:17px;box-shadow:0 5px 0 var(--side),0 10px 24px var(--accent-dim)}
+.hero .btn.primary:active{box-shadow:0 1px 0 var(--side)}
+.hero .btn:not(.primary){background:rgba(255,255,255,.1)}
 
 /* ---- the 3D button ---- */
 .g-btn3d{
@@ -1874,7 +1884,7 @@ svg.ketli{stroke:none;stroke-linejoin:round}
 .g-days{display:flex;justify-content:space-between;gap:4px}
 .g-day{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;font-weight:700;color:var(--text-3);font-size:11px}
 .g-day i{display:grid;place-items:center;width:min(36px,9.2vw);height:min(36px,9.2vw);border-radius:50%;font-style:normal;font-size:15px;background:#1E1E26}
-.g-day.done i{background:linear-gradient(160deg,#FF8A2E,#FF5C00);color:#1A0700;font-weight:900;box-shadow:0 3px 0 #A83A00}
+.g-day.done i{background:linear-gradient(160deg,var(--accent-hi),var(--accent));color:var(--accent-ink);font-weight:900;box-shadow:0 3px 0 var(--accent-lo)}
 .g-day.today:not(.done) i{background:transparent;border:2px dashed var(--accent)}
 .g-day.today small{color:var(--text)}
 .g-day.future i{opacity:.55}
@@ -1924,10 +1934,133 @@ svg.ketli{stroke:none;stroke-linejoin:round}
 .g-stages small{font-size:10px;color:var(--text-3);font-weight:700}
 .g-fire-big{font-size:54px;font-weight:900;text-align:center;color:var(--g-or2)}
 
-/* ---- the rest of home, softened to match ---- */
-.home .quick-tile,.home .func-wide,.home .weigh-prompt,.home .list-link,.home .day-card{border-radius:18px;overflow:hidden}
-.home .today-list{border-radius:18px;overflow:hidden}
-
 @media (prefers-reduced-motion:reduce){
   .g-buddy .ketli,.g-shadow,.k-eyes,.k-arm,.k-z,.k-drop,.k-conf,.k-flame,.g-ring-arc,.mood-party .ketli,.mood-fire .ketli,.g-buddy.boing .ketli,.g-bubble.pop{animation:none!important}
 }
+
+/* ==========================================================================
+   v5.28 — the same shapes on every screen.
+   Rows that used to touch, split by a hairline, are separate rounded cards;
+   coloured side stripes became tinted cards.
+   ========================================================================== */
+
+/* cards and rows */
+.card,.list-link,.day-card,.cardio-card,.meal,.sect,.streak-row,.acct,.quick-tile,.func-wide,
+.weigh-prompt,.remind-invite,.add-tile,.week-num,.onb-cardio,.cardio-guide,.login-client,.today-list,
+.rest-next,.rest-tip,.timer-dock,.summary-grid,.stats,.food-list,.recent-days,.meas-grid,.cardio-stats{border-radius:var(--r-l)}
+.opt,.pick,.ex-row,.prev-hint,.target-box,.bw-hint,.past-day,.notice-row,.gps-status,.qp-check,.planned-note,
+.load-start,.code-box,.stepper,.share-url,.macro-tile,.pr-row,.bt,.day-chip,.venue-seg,.macro-grid,.plate-list,
+.feed-sets,.amount-like,.water-note,.photo-preview,.photo-pick,.bar-vis{border-radius:var(--r-m)}
+.day-card,.cardio-card,.meal,.sect,.func-wide,.today-list,.summary-grid,.stats,.food-list,.recent-days,.meas-grid,
+.cardio-stats,.venue-seg,.macro-grid,.plate-list,.feed-sets,.media-row{overflow:hidden}
+.ex-media,.pl-stage,.feed-fig,.onb-hero{border-radius:var(--g-r)}
+.ex-thumb,.ex-ord,.food-ico,.pick-ico,.acct-avatar,.notice-ico,.remind-ico,.rest-tip-ico,.set-idx,.feed-set-n,
+.opt-check,.rest-next-fig,.chip .ex-thumb{border-radius:var(--r-s)}
+.add-tile-ico{border-radius:18px}
+.meter-track,.goal-track,.meter-track i,.goal-track i,.progress-dots i,.feed-progress i,.onb-progress i,
+.boot-bar,.timer-track,.zone-pill,.howto-pill,.timer-grab::after,.legend i,.cardio-timeline i{border-radius:var(--r-pill)}
+.progress-dots i,.onb-progress i{height:6px}
+.progress-dots i.on{background:var(--accent-hi)}
+.progress-dots,.onb-progress{gap:5px}
+
+.opt,.pick{margin-bottom:8px}
+.onb-foot{gap:10px}
+.login .btn{margin-bottom:10px}
+.login-client{margin-bottom:0}
+.day-card.next{border:2px solid var(--accent)}
+.meal + .meal{margin-top:-2px}
+.lib-grid{gap:10px;background:none}
+.lib-card{border-radius:18px;overflow:hidden;border:1px solid var(--line-soft)}
+.media-row{border-radius:var(--r-l)}
+.filter-row{gap:7px;background:none;padding:2px 0 4px}
+.filter-row .chip{border:1px solid var(--line)}
+.filter-row .chip.on{border-color:var(--accent)}
+.tool-row{gap:7px;background:none}
+.tool-row .chip{border:1px solid var(--line);background:var(--surface-2)}
+.tool-row .chip.on{background:var(--accent)}
+.pick-row{gap:8px;background:none}
+.pick-tile{border-radius:var(--r-m);border:1px solid var(--line-soft)}
+.pick-tile.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.stat,.cardio-stats div{background:var(--surface)}
+.unit-chip{border-radius:var(--r-m)}
+.unit-chip.on small{color:var(--accent-ink)}
+.day-chip.on{background:var(--accent);border-color:var(--accent)}
+.day-chip.on small,.day-chip.on b,.day-chip.on span{color:var(--accent-ink)}
+.venue-seg button.on{background:var(--accent);color:var(--accent-ink)}
+.opt-check.on,.pick.on .pick-ico{color:var(--accent-ink)}
+.theme-pick{border-radius:50%}
+.plate-pick{border-radius:50%}
+.plate{border-radius:5px}
+.bar-rod{border-radius:4px}
+
+/* food: a card per food, not a table */
+.food-list{gap:7px;background:none;border-radius:0}
+.food-list .section-title{background:none}
+.food-row{border-radius:var(--r-m);border:1px solid var(--line-soft);overflow:hidden}
+.bt b{font-size:clamp(9.5px,2.7vw,11.5px)}
+
+.summary-grid{gap:8px;background:none;border-radius:0}
+.timer-acts{gap:6px}
+.cardio-timeline i{border-radius:4px}
+
+/* round buttons */
+.topbar-back,.focus-nav button,.feed-close,.pl-close,.rest-close,.sheet-close,.timer-x,.remind-x,.meal-del{border-radius:50%}
+.sheet-close{width:36px;height:36px;background:var(--surface-3);color:var(--text)}
+.sheet-close svg{width:17px;height:17px}
+.topbar{border-bottom:0}
+.tabbar{border-radius:22px 22px 0 0;background:rgba(16,16,21,.95)}
+
+/* the small square actions: the same body as the big buttons */
+.meal-add,.step-btn,.qty-btn,.set-go,.feed-tick,.glass{border:0;border-radius:var(--r-m);box-shadow:0 3px 0 #0D0D11}
+.meal-add:active,.step-btn:active,.qty-btn:active,.set-go:active,.feed-tick:active{transform:translateY(2px);box-shadow:0 1px 0 #0D0D11}
+.meal.now .meal-add,.set.active .set-go,.step-btn:active{
+  background:linear-gradient(180deg,var(--accent-hi),var(--accent));color:var(--accent-ink);box-shadow:0 3px 0 var(--accent-lo)
+}
+.set.done .set-go,.feed-set.done .feed-tick{box-shadow:0 3px 0 #13804C}
+.meal.now{border-color:var(--accent)}
+.btn.water-add{--side:#1A4F8A;background:linear-gradient(180deg,#57ADFF,#2F7FD6)}
+.btn.water-add:active{background:#2F7FD6}
+
+/* the workout: each set is its own card, the current one is lit */
+.prev-hint,.target-box{margin-top:9px}
+.setlist{margin-top:12px}
+.setlist{gap:7px;background:none}
+.set-head{background:none;padding-block:2px}
+.set{border:1.5px solid var(--line-soft);border-radius:18px}
+.set.active{border-color:var(--accent);background:linear-gradient(90deg,var(--accent-dim),var(--surface-2))}
+.set.done{border-color:rgba(40,209,124,.45)}
+.set-field input,.set-rir select{border-radius:12px;background:var(--surface-3);border-color:transparent}
+.target-box{border:1px solid var(--line);background:linear-gradient(120deg,var(--accent-dim),var(--surface-2) 70%)}
+.prev-hint{border:0}
+.ex-media-tag{border-radius:0 0 0 14px;letter-spacing:.02em}
+[dir=rtl] .ex-media-tag{border-radius:14px 0 0 0}
+
+/* side stripes → tints */
+.weigh-prompt{border:1px solid var(--line);background:linear-gradient(120deg,var(--accent-dim),var(--surface) 70%)}
+.remind-invite{border:1px solid rgba(77,163,255,.35);background:linear-gradient(120deg,rgba(77,163,255,.16),var(--surface) 70%)}
+.macro-tile{border:0;background:color-mix(in srgb,var(--c) 14%,var(--surface-2))}
+.macro-tile b{color:var(--c)}
+.pr-row{border:1px solid var(--line);background:linear-gradient(120deg,var(--accent-dim),var(--surface) 70%)}
+.phase-outline div{border:0;border-radius:10px;padding:8px 12px}
+.week-num{border-top:1px solid var(--line-soft);padding-top:14px}
+.week-num svg{box-sizing:content-box;padding:8px;border-radius:50%;background:color-mix(in srgb,var(--c) 18%,transparent)}
+.tank{border-radius:22px}
+
+/* the rows on "עוד" and in history: a coloured tile each, not one grey */
+.list-link{gap:11px}
+.list-link .ex-ord{width:40px;height:40px;border-radius:13px}
+.menu .list-link .ex-ord{background:color-mix(in srgb,var(--c,var(--accent)) 20%,transparent)}
+.menu .list-link .ex-ord svg{color:var(--c,var(--accent))}
+
+/* messages */
+.toaster{bottom:calc(var(--tab-h) + var(--safe-b) + 22px)}
+body.timer-on .toaster{bottom:calc(var(--tab-h) + var(--safe-b) + 120px)}
+.toast{border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.55);line-height:1.4}
+.pr-burst span{background:#14141A;border-radius:28px;padding:26px 30px;box-shadow:0 0 0 2px var(--accent),0 20px 60px rgba(0,0,0,.7)}
+
+/* Ketli on the other screens */
+.empty .ketli{width:150px;height:126px;opacity:1;margin-bottom:8px}
+.summary-hero .ketli{width:190px;height:160px;display:block;margin:0 auto;overflow:visible;animation:k-dance 1s ease-in-out infinite;transform-origin:50% 100%}
+.rest-tip-ico.buddy{width:62px;height:54px;background:none;box-shadow:none}
+.rest-tip-ico.buddy .ketli{width:62px;height:52px}
+@media (prefers-reduced-motion:reduce){.summary-hero .ketli{animation:none}}

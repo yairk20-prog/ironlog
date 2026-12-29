@@ -12,6 +12,7 @@
    ========================================================================== */
 
 import { el, icon, ICONS, buzz } from './ui.js';
+import { ketli } from './ketli.js';
 import * as timer from './timer.js';
 import { getExercise, MUSCLES } from './exercises.js';
 import { exerciseDemo } from './media.js';
@@ -121,7 +122,7 @@ export function openRest({ nextId, isLastSet = false, setLabel = '', settings = 
   const paintTip = () => {
     const t = list[at % list.length];
     tipBox.replaceChildren(
-      el('div', { class: 'rest-tip-ico' }, [icon(t.icon, 18)]),
+      el('div', { class: 'rest-tip-ico buddy' }, [ketli(t.icon === ICONS.glass ? 'thirsty' : 'eager')]),
       el('div', { class: 'grow' }, [
         el('b', { text: t.title }),
         el('p', { text: t.text })

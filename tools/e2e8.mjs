@@ -6,7 +6,7 @@ import { LAUNCH, localOnly } from './launch.mjs';
 const { chromium } = pw;
 
 const ROOT = new URL('..', import.meta.url).pathname;
-const BASE = 'http://localhost:8777/index.html';
+const BASE = `http://localhost:${process.env.PORT || 8777}/index.html`;
 const shot = (p, n) => p.screenshot({ path: `${ROOT}tools/shots8/${n}.png` });
 const errors = [];
 const out = {};
@@ -132,8 +132,11 @@ async function main() {
   await page.locator('.filter-row .chip', { hasText: 'מכונה' }).click();
   await page.waitForTimeout(400);
   out.chipOnAfterTap = await page.locator('.filter-row .chip.on', { hasText: 'מכונה' }).count();
-  out.chipIsWhite = await page.locator('.filter-row .chip.on').first()
-    .evaluate((n) => getComputedStyle(n).backgroundColor);
+  const chipBg = (sel) => page.locator(sel).first().evaluate((n) => getComputedStyle(n).backgroundColor);
+  await page.waitForTimeout(250); // the colour fades in
+  out.chipOn = await chipBg('.filter-row .chip.on');
+  out.chipOff = await chipBg('.filter-row .chip:not(.on)');
+  out.accent = await page.evaluate(() => { const d = document.body.appendChild(document.createElement('i')); d.style.color = 'var(--accent)'; const c = getComputedStyle(d).color; d.remove(); return c; });
   await shot(page, '04-filters');
 
   /* ---------- 5. water in glasses ---------- */
@@ -210,7 +213,7 @@ async function main() {
     out.restClosed !== 0 && 'skipping rest did not close it',
     out.restOnWarmup !== 0 && 'a warm-up set opened the rest screen',
     out.chipOnAfterTap !== 1 && 'the tapped filter chip does not read as selected',
-    out.chipIsWhite !== 'rgb(255, 255, 255)' && `the selected chip is ${out.chipIsWhite}`,
+    (out.chipOn !== out.accent || out.chipOn === out.chipOff) && `the selected chip does not stand out: ${out.chipOn} beside ${out.chipOff}`,
     out.glassCount < 8 && 'the glasses row is missing',
     out.glassesFull !== 1 && 'adding a glass did not fill one',
     out.mlShown !== 0 && 'water is still shown in millilitres',

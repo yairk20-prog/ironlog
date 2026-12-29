@@ -84,7 +84,7 @@ export async function render(ctx) {
     grid.innerHTML = '';
 
     if (!list.length) {
-      grid.appendChild(emptyState('לא נמצאו תרגילים', 'נסה לנקות את הסינון', ICONS.search));
+      grid.appendChild(emptyState('לא נמצאו תרגילים', 'נסה לנקות את הסינון', 'hungry'));
       return;
     }
 

@@ -5,7 +5,7 @@ import { LAUNCH, localOnly } from './launch.mjs';
 const { chromium } = pw;
 
 const ROOT = new URL('..', import.meta.url).pathname;
-const BASE = 'http://localhost:8777/index.html';
+const BASE = `http://localhost:${process.env.PORT || 8777}/index.html`;
 const shot = (p, n) => p.screenshot({ path: `${ROOT}tools/shots/${n}.png`, fullPage: false });
 
 const errors = [];

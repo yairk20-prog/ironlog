@@ -103,9 +103,14 @@ const EXTRAS = {
 
 const BODY = 'M100 64 C130 64 149 84 149 111 C149 132 140 147 126 153 C120 155 80 155 74 153 C60 147 51 132 51 111 C51 84 70 64 100 64Z';
 
+/* What she wears now, so she looks the same on every screen. Set at start
+   from the last level seen, and again whenever home works the level out. */
+let wearing = 0;
+export const dress = (stage) => { wearing = stage; };
+
 let uid = 0;
 /** Ketli as an SVG element, for a mood and a stage (0–5, what she wears). */
-export function ketli(mood = 'happy', stage = 0) {
+export function ketli(mood = 'happy', stage = wearing) {
   const [eyes, brows, mouth, armL, armR, tilt] = MOODS[mood] || MOODS.happy;
   const id = `ketli${++uid}`;
   const wrist = stage >= 2;

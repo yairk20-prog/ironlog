@@ -260,6 +260,9 @@ async function boot() {
 
   $('#topbar').hidden = false;
   $('#view').hidden = false;
+  db.setting('gameSeen', null).then(async (seen) => {
+    if (seen?.level) (await import('./ketli.js')).dress((await import('./game.js')).stageOf(seen.level));
+  }).catch(() => {});
   const boot = $('#boot');
   boot.classList.add('gone');
   setTimeout(() => boot.remove(), 320);

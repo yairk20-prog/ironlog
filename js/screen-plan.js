@@ -170,7 +170,8 @@ export function cardioPlanControl(ctx) {
     const s = ctx.settings;
     const n = Math.max(0, Math.min(4, Number(s.cardioDays) || 0));
     const kind = CARDIO[s.cardioKind] ? s.cardioKind : 'auto';
-    box.replaceChildren(
+    /* replaceChildren writes a null as the word "null", unlike el() */
+    box.replaceChildren(...[
       el('p', { class: 'tiny dim', style: { margin: 0, lineHeight: '1.55' }, text: 'ימי אירובי נכנסים לסבב כמו ימי כוח: קודם במקום ימי מנוחה (תמיד נשאר יום מנוחה אחד), ואם צריך עוד — אחרי ימי כוח. אימון אירובי ביום כזה נספר והתוכנית מתקדמת.' }),
       el('div', { class: 'field-label', text: 'כמה ימים בשבוע' }),
       el('div', { class: 'seg-row' }, [0, 1, 2, 3, 4].map((v) => el('button', {
@@ -188,7 +189,7 @@ export function cardioPlanControl(ctx) {
         class: `chip${id === kind ? ' on' : ''}`, 'aria-pressed': String(id === kind), text: name,
         onclick: async () => { await ctx.saveSetting('cardioKind', id === 'auto' ? null : id); ctx.reload(); }
       }))) : null
-    );
+    ].filter(Boolean));
   };
   paint();
   return box;

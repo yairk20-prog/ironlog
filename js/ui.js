@@ -3,6 +3,8 @@
    No framework: element creation stays explicit and fast on low-end phones.
    ========================================================================== */
 
+import { ketli } from './ketli.js';
+
 /** Create an element. `attrs.class`, `.html`, `.text`, `on*` handlers, data-*. */
 export function el(tag, attrs = {}, children = []) {
   const node = document.createElement(tag);
@@ -415,9 +417,10 @@ export function celebratePR(text = 'שיא אישי!') {
 
 /* ---------- empty state ---------- */
 
-export const emptyState = (title, sub, iconPath = ICONS.dumbbell) =>
+/** Nothing here yet: Ketli says so, in a mood that fits. */
+export const emptyState = (title, sub, mood = 'chill') =>
   el('div', { class: 'empty' }, [
-    icon(iconPath, 40),
+    ketli(mood),
     el('b', { text: title }),
     sub ? el('div', { class: 'tiny', text: sub }) : null
   ]);

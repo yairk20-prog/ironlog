@@ -9,7 +9,7 @@
 
 import { el, openSheet, toast, buzz, celebratePR } from './ui.js';
 import * as game from './game.js';
-import { ketli } from './ketli.js';
+import { ketli, dress } from './ketli.js';
 import * as quick from './quick.js';
 import * as reminders from './reminders.js';
 import { createFromTemplate } from './session.js';
@@ -62,6 +62,7 @@ export async function homeGame(ctx, { active, planned, rest }) {
 
   const m = game.mood(st, { active, planned, rest, name: ctx.settings.userName || '', now: new Date() });
   const stage = game.stageOf(st.level);
+  dress(stage);
 
   /* ---- level + streak ---- */
   const top = el('div', { class: 'g-top' }, [

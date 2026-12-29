@@ -8,13 +8,19 @@
    against whichever server happened to be up is how a green run stops meaning
    anything.
 
+   The suites that share a state run side by side, each worker with a server
+   and a port of its own (JOBS=1 for one at a time). One that fails beside
+   others is run once more alone, and the output says so.
+
    Run: node tools/run-all.mjs
    ========================================================================== */
 import { spawn } from 'node:child_process';
+import os from 'node:os';
 import path from 'node:path';
 
 const ROOT = path.resolve(new URL('..', import.meta.url).pathname);
 const PORT = Number(process.env.PORT || 8777);
+const JOBS = Math.max(1, Number(process.env.JOBS || Math.min(4, os.cpus().length - 1)));
 
 /* Each group is [server mode, suites…]. '' means no hosted coach at all. */
 const GROUPS = [
@@ -29,17 +35,17 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 /* A server left running from an earlier session answers on this port in
    whatever mode it was started with, and every suite then silently tests the
    wrong thing — which reads as a string of real failures. Refuse to start. */
-async function portIsFree() {
+async function portIsFree(port) {
   try {
-    await fetch(`http://localhost:${PORT}/index.html`, { signal: AbortSignal.timeout(1500) });
+    await fetch(`http://localhost:${port}/index.html`, { signal: AbortSignal.timeout(1500) });
     return false;
   } catch {
     return true;
   }
 }
 
-async function withServer(mode, fn) {
-  const srv = spawn('node', [path.join(ROOT, 'tools/serve.mjs'), String(PORT)], {
+async function withServer(mode, port, fn) {
+  const srv = spawn('node', [path.join(ROOT, 'tools/serve.mjs'), String(port)], {
     cwd: ROOT,
     env: { ...process.env, COACH: mode },
     stdio: 'ignore'
@@ -48,7 +54,7 @@ async function withServer(mode, fn) {
      mysterious first-suite failure. */
   for (let i = 0; i < 40; i++) {
     try {
-      const res = await fetch(`http://localhost:${PORT}/index.html`);
+      const res = await fetch(`http://localhost:${port}/index.html`);
       if (res.ok) break;
     } catch { /* not up yet */ }
     await sleep(150);
@@ -66,9 +72,9 @@ async function withServer(mode, fn) {
  * arrive, rather than with execFileSync, is what makes a suite that dies
  * halfway still hand back the line that says why.
  */
-function run(cmd, args, mode) {
+function run(cmd, args, mode, port = PORT) {
   return new Promise((resolve) => {
-    const child = spawn(cmd, args, { cwd: ROOT, env: { ...process.env, COACH: mode } });
+    const child = spawn(cmd, args, { cwd: ROOT, env: { ...process.env, COACH: mode, PORT: String(port) } });
     let out = '';
     const kill = setTimeout(() => child.kill('SIGKILL'), 240000);
     child.stdout.on('data', (d) => { out += d; });
@@ -87,8 +93,8 @@ function run(cmd, args, mode) {
 
 const label = (suite, mode) => `${suite}${mode === '1' ? '' : mode === '' ? ' (no coach)' : ` (coach ${mode})`}`;
 
-if (!(await portIsFree())) {
-  console.error(`Something is already serving on port ${PORT}. Stop it first — otherwise these suites test whatever it is serving, not what they mean to.`);
+for (let i = 0; i < JOBS; i++) if (!(await portIsFree(PORT + i))) {
+  console.error(`Something is already serving on port ${PORT + i}. Stop it first — otherwise these suites test whatever it is serving, not what they mean to.`);
   process.exit(2);
 }
 
@@ -104,19 +110,30 @@ for (const unit of ['fn-test', 'test-push']) {
   if (!ok) console.log(`  ${(out.split('\n').find((l) => /^(FAIL:|FATAL)/.test(l)) || out.slice(-200)).slice(0, 220)}`);
 }
 
+/* The older suites report by exit code and never print the word PASS, so the
+   exit code — not the output — is the verdict. */
+const runSuite = (suite, mode, port) => run('node', [path.join(ROOT, `tools/${suite}.mjs`)], mode, port);
+
 for (const [mode, suites] of GROUPS) {
-  await withServer(mode, async () => {
-    for (const suite of suites) {
-      /* The older suites report by exit code and never print the word PASS,
-         so the exit code — not the output — is the verdict. */
-      const { out, code } = await run('node', [path.join(ROOT, `tools/${suite}.mjs`)], mode);
-      const ok = code === 0;
-      if (!ok) failed++;
-      console.log(`${label(suite, mode).padEnd(22)} ${ok ? 'PASS' : 'FAIL'}`);
-      if (!ok) {
-        const why = out.split('\n').filter((l) => /^(FAIL:|FATAL)/.test(l)).slice(0, 1);
-        console.log(`  ${why[0] ? why[0].slice(0, 220) : `no diagnosis; ${out.length} bytes of output: ${out.slice(-300).trim()}`}`);
-      }
+  const queue = [...suites];
+  const again = [];
+  await Promise.all(Array.from({ length: Math.min(JOBS, suites.length) }, (_, i) => withServer(mode, PORT + i, async () => {
+    while (queue.length) {
+      const suite = queue.shift();
+      const { code } = await runSuite(suite, mode, PORT + i);
+      if (code === 0) console.log(`${label(suite, mode).padEnd(22)} PASS`);
+      else again.push(suite);
+    }
+  })));
+  if (!again.length) continue;
+  await withServer(mode, PORT, async () => {
+    for (const suite of again) {
+      const { out, code } = await runSuite(suite, mode, PORT);
+      if (code === 0) { console.log(`${label(suite, mode).padEnd(22)} PASS (alone; failed beside others)`); continue; }
+      failed++;
+      console.log(`${label(suite, mode).padEnd(22)} FAIL`);
+      const why = out.split('\n').filter((l) => /^(FAIL:|FATAL)/.test(l)).slice(0, 1);
+      console.log(`  ${why[0] ? why[0].slice(0, 300) : `no diagnosis; ${out.length} bytes of output: ${out.slice(-300).trim()}`}`);
     }
   });
 }

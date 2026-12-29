@@ -14,7 +14,7 @@ import { BUILD } from './version.js';
 
 export async function render(ctx) {
   ctx.setTitle('עוד');
-  const wrap = el('div', { class: 'stack' });
+  const wrap = el('div', { class: 'stack menu' });
 
   /* ---- streak card with forgiving freezes ---- */
   const stk = await streak();
@@ -45,17 +45,17 @@ export async function render(ctx) {
 
   /* ---- links ---- */
   wrap.appendChild(el('div', { class: 'section-title', text: 'מודולים' }));
-  wrap.appendChild(link(ICONS.library, 'ספריית תרגילים', `${EXERCISES.length} תרגילים עם תמונות, חיפוש וסינון`, () => ctx.go('library')));
-  wrap.appendChild(link(ICONS.scale, 'מדידות גוף', 'משקל עם ממוצע נע, היקפים ותמונות התקדמות', () => ctx.go('body')));
-  wrap.appendChild(link(ICONS.spark, 'מאמן אישי AI', 'שאל, שנה אימון, קבל סקירה שבועית', () => ctx.go('coach')));
-  wrap.appendChild(link(ICONS.user, 'יציבה וניידות', 'הערכה עצמית ופרוטוקולים מתקנים', () => ctx.go('posture')));
-  wrap.appendChild(link(ICONS.calendar, 'סנכרון ליומן', 'ייצוא התוכנית כקובץ ICS עם תזכורות', () => calendarSheet(ctx)));
-  wrap.appendChild(link(ICONS.sync, 'הגדרות', 'מטרה, ציוד, חשבון Google וגיבוי', () => ctx.go('settings')));
-  wrap.appendChild(link(ICONS.glass, 'הוספה מהירה מהמסך הראשי', 'כוס מים ומאכל בלי להיכנס לאפליקציה', async () => {
+  wrap.appendChild(link('#FF8A2E', ICONS.library, 'ספריית תרגילים', `${EXERCISES.length} תרגילים עם תמונות, חיפוש וסינון`, () => ctx.go('library')));
+  wrap.appendChild(link('#2BE08A', ICONS.scale, 'מדידות גוף', 'משקל עם ממוצע נע, היקפים ותמונות התקדמות', () => ctx.go('body')));
+  wrap.appendChild(link('#A77BFF', ICONS.spark, 'מאמן אישי AI', 'שאל, שנה אימון, קבל סקירה שבועית', () => ctx.go('coach')));
+  wrap.appendChild(link('#3BA4FF', ICONS.user, 'יציבה וניידות', 'הערכה עצמית ופרוטוקולים מתקנים', () => ctx.go('posture')));
+  wrap.appendChild(link('#FF5FA2', ICONS.calendar, 'סנכרון ליומן', 'ייצוא התוכנית כקובץ ICS עם תזכורות', () => calendarSheet(ctx)));
+  wrap.appendChild(link('#FFC93D', ICONS.sync, 'הגדרות', 'מטרה, ציוד, חשבון Google וגיבוי', () => ctx.go('settings')));
+  wrap.appendChild(link('#3BA4FF', ICONS.glass, 'הוספה מהירה מהמסך הראשי', 'כוס מים ומאכל בלי להיכנס לאפליקציה', async () => {
     const quick = await import('./quick.js');
     openSheet('הוספה מהירה', () => quick.panel());
   }));
-  wrap.appendChild(link(ICONS.user, 'שתף עם בן/בת זוג', 'קישור להתקנה — תוכנית ונתונים משלה, עדכונים לשניכם', shareSheet));
+  wrap.appendChild(link('#FF5F6D', ICONS.user, 'שתף עם בן/בת זוג', 'קישור להתקנה — תוכנית ונתונים משלה, עדכונים לשניכם', shareSheet));
 
   /* ---- install hint ---- */
   if (!window.matchMedia('(display-mode: standalone)').matches) {
@@ -87,7 +87,7 @@ function installButton() {
   return slot;
 }
 
-const link = (iconPath, title, sub, onclick) => el('button', { class: 'list-link', onclick }, [
+const link = (color, iconPath, title, sub, onclick) => el('button', { class: 'list-link', style: { '--c': color }, onclick }, [
   el('div', { class: 'ex-ord' }, [icon(iconPath, 20)]),
   el('div', { class: 'grow' }, [el('b', { text: title }), el('small', { text: sub })]),
   icon(ICONS.chevron, 18)
