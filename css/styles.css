@@ -1733,3 +1733,196 @@ body.no-tabs .timer-dock{bottom:calc(var(--safe-b) + 14px)}
 .load-block h4{margin:0 0 6px;font-size:14px}
 .load-block ul{margin:0;padding-inline-start:18px;display:flex;flex-direction:column;gap:5px}
 .load-block li{font-size:13px;line-height:1.6;color:var(--text-2)}
+
+/* ==========================================================================
+   v5.27 — "היום" plays: Ketli, the level, rings, the week, the challenge,
+   badges. The home screen softens on purpose — rounded cards, colour, and
+   buttons with a body that presses down — while the rest of the app keeps
+   its square look until it is redone screen by screen.
+   ========================================================================== */
+
+:root{--g-r:22px;--g-card:#131318;--g-card-line:#25252D;--g-or2:#FF9A3D;--g-blue:#3BA4FF;--g-green:#2BE08A;--g-purple:#A77BFF}
+
+/* ---- level + streak ---- */
+.g-head{display:flex;flex-direction:column;gap:10px}
+.g-top{display:flex;align-items:center;gap:10px}
+.g-lvl{flex:1;min-width:0;display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;color:inherit;text-align:start}
+.g-lvl-ring{
+  --p:0%;flex:none;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;
+  background:conic-gradient(var(--accent) var(--p),#2A2A33 0);
+  box-shadow:0 0 0 3px rgba(255,92,0,.12);
+}
+.g-lvl-ring b{width:44px;height:44px;border-radius:50%;background:#1C1C24;display:grid;place-items:center;font-weight:900;font-size:19px}
+.g-lvl-txt{flex:1;min-width:0}
+.g-lvl-txt small{display:block;font-size:12.5px;font-weight:800;color:var(--text)}
+.g-lvl-txt .g-xp-left{font-weight:600;color:var(--text-3);font-size:11px;margin-top:3px}
+.g-xp{height:8px;border-radius:8px;background:#24242C;margin-top:6px;overflow:hidden}
+.g-xp span{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,var(--accent),var(--g-or2));transition:width .6s var(--ease)}
+.g-fire{
+  flex:none;background:linear-gradient(160deg,#3A1A06,#1A0C04);border:1px solid #5A2A0A;border-radius:16px;
+  padding:7px 11px;text-align:center;color:inherit;min-width:74px
+}
+.g-fire b{display:block;font-size:19px;font-weight:900;color:var(--g-or2);line-height:1.1}
+.g-fire small{font-size:10px;color:#E8A36A;font-weight:700}
+.g-fire.cold{background:#16161B;border-color:var(--g-card-line)}
+.g-fire.cold b{color:var(--text-3);filter:grayscale(1)}
+.g-fire.cold small{color:var(--text-3)}
+
+/* ---- Ketli ---- */
+.g-scene{
+  position:relative;display:flex;align-items:center;gap:6px;min-height:150px;
+  border-radius:26px;padding:10px 12px 10px 6px;overflow:hidden;
+  background:radial-gradient(120% 90% at 85% 100%,rgba(255,92,0,.20),transparent 60%),linear-gradient(160deg,#1E1830,#121018 70%);
+  border:1px solid #2E2742;
+}
+.g-stage{position:relative;flex:none;width:128px;height:136px;display:grid;place-items:end center}
+.g-buddy{background:none;border:0;padding:0;width:118px;height:122px;position:relative;z-index:1;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.g-buddy .ketli{width:100%;height:100%;overflow:visible;animation:k-bob 2.6s ease-in-out infinite;transform-origin:50% 100%}
+.g-shadow{position:absolute;bottom:2px;left:50%;width:86px;height:12px;margin-left:-43px;border-radius:50%;background:rgba(0,0,0,.45);animation:k-shadow 2.6s ease-in-out infinite}
+.g-buddy.boing .ketli{animation:k-boing .55s var(--spring)}
+.k-eyes{transform-origin:60px 72px;animation:k-blink 4.8s infinite}
+.mood-sleepy .k-eyes,.mood-proud .k-eyes,.mood-party .k-eyes{animation:none}
+.k-z{animation:k-z 2.4s ease-in-out infinite}
+.k-z2{animation-delay:.8s}
+.k-drop{animation:k-drop 1.8s ease-in infinite}
+.k-conf{animation:k-conf 1.4s ease-in-out infinite alternate}
+.k-flame{transform-origin:60px 30px;animation:k-flame .5s ease-in-out infinite alternate}
+.mood-party .ketli{animation:k-dance .9s ease-in-out infinite}
+.mood-fire .ketli{animation:k-bob 1.2s ease-in-out infinite}
+@keyframes k-bob{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-6px) scale(.98,1.02)}}
+@keyframes k-shadow{0%,100%{transform:scaleX(1);opacity:.45}50%{transform:scaleX(.82);opacity:.3}}
+@keyframes k-boing{0%{transform:scale(1,1)}25%{transform:scale(1.18,.8)}55%{transform:scale(.88,1.14) translateY(-14px)}80%{transform:scale(1.05,.96)}100%{transform:scale(1,1)}}
+@keyframes k-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes k-z{0%{opacity:0;transform:translate(0,4px)}40%{opacity:1}100%{opacity:0;transform:translate(6px,-10px)}}
+@keyframes k-drop{0%{opacity:0;transform:translateY(-4px)}30%{opacity:1}100%{opacity:0;transform:translateY(14px)}}
+@keyframes k-conf{from{transform:translateY(0) rotate(0)}to{transform:translateY(-6px) rotate(40deg)}}
+@keyframes k-flame{from{transform:scale(1,1)}to{transform:scale(1.08,.9)}}
+@keyframes k-dance{0%,100%{transform:rotate(-6deg) translateY(0)}50%{transform:rotate(6deg) translateY(-8px)}}
+.g-say{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
+.g-bubble{
+  position:relative;background:#fff;color:#22193F;border-radius:18px 6px 18px 18px;
+  padding:11px 13px;font-size:14px;font-weight:700;line-height:1.35;
+  box-shadow:0 5px 0 rgba(0,0,0,.25)
+}
+/* The tail points at Ketli, who stands at the start of the line (right, in Hebrew). */
+.g-bubble::before{content:"";position:absolute;inset-inline-start:-7px;top:12px;border:8px solid transparent;border-inline-end-color:#fff;border-inline-start:0}
+.g-bubble.pop{animation:g-pop .35s var(--spring)}
+@keyframes g-pop{from{transform:scale(.85);opacity:.4}to{transform:scale(1);opacity:1}}
+.g-name{font-size:11.5px;font-weight:800;color:#C9B8FF;padding-inline-start:4px}
+
+/* ---- the home hero, rounded, with a button that has a body ---- */
+.home .hero{margin-inline:0;border-radius:var(--g-r);border:1px solid #2C1A10;min-height:clamp(270px,58vw,380px);box-shadow:0 12px 36px rgba(255,92,0,.14)}
+.home .hero .btn.primary,.home .btn.primary{
+  border:0;border-radius:18px;color:#1A0700;font-size:17px;
+  background:linear-gradient(180deg,#FF8A2E,#FF5C00);
+  box-shadow:0 5px 0 #A83A00,0 10px 24px rgba(255,92,0,.35);
+  transition:transform .08s var(--ease),box-shadow .08s var(--ease)
+}
+.home .btn.primary:hover{background:linear-gradient(180deg,#FF9440,#FF6610)}
+.home .btn.primary:active{transform:translateY(4px);box-shadow:0 1px 0 #A83A00,0 4px 12px rgba(255,92,0,.3)}
+.home .hero .btn:not(.primary){border-radius:16px;background:rgba(255,255,255,.06)}
+.home .venue-seg{border-radius:16px;overflow:hidden}
+
+/* ---- the 3D button ---- */
+.g-btn3d{
+  border:0;border-radius:14px;font-weight:900;font-size:14px;padding:0 14px;min-height:42px;white-space:nowrap;flex:none;
+  color:#fff;transition:transform .08s var(--ease),box-shadow .08s var(--ease)
+}
+.g-btn3d:active{transform:translateY(3px)}
+.g-btn3d.blue{background:var(--g-blue);color:#001426;box-shadow:0 4px 0 #1A5E9E}
+.g-btn3d.green{background:var(--g-green);color:#00150A;box-shadow:0 4px 0 #13804C}
+.g-btn3d.purple{background:linear-gradient(160deg,#B48CFF,#7B4DFF);box-shadow:0 4px 0 #4A2BA8}
+.g-btn3d:active.blue{box-shadow:0 1px 0 #1A5E9E}
+.g-btn3d:active.green{box-shadow:0 1px 0 #13804C}
+.g-btn3d:active.purple{box-shadow:0 1px 0 #4A2BA8}
+
+/* ---- rings ---- */
+.g-below{display:flex;flex-direction:column;gap:12px}
+.g-rings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.g-ring{
+  position:relative;background:var(--g-card);border:1px solid var(--g-card-line);border-radius:20px;
+  padding:12px 6px 10px;display:flex;flex-direction:column;align-items:center;color:inherit;
+  transition:transform .1s var(--ease)
+}
+.g-ring:active{transform:scale(.97)}
+.g-ring-svg{width:min(78px,21vw);height:min(78px,21vw)}
+.g-ring-arc{animation:g-ring-in .9s var(--ease) both}
+@keyframes g-ring-in{from{stroke-dashoffset:var(--c)}}
+.g-ring-v{position:absolute;top:calc(12px + min(78px,21vw) / 2);left:0;right:0;transform:translateY(-50%);text-align:center;line-height:1.05}
+.g-ring-v b{display:block;font-size:clamp(14px,4.2vw,17px);font-weight:900}
+.g-ring-v small{display:block;font-size:9.5px;color:var(--text-3);font-weight:600;margin-top:1px}
+.g-ring-l{font-weight:800;font-size:13px;margin-top:5px}
+.g-plus{
+  position:absolute;top:7px;left:7px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;
+  font-weight:900;font-size:18px;line-height:1;cursor:pointer;transition:transform .08s var(--ease)
+}
+.g-plus.water{background:var(--g-blue);color:#001426;box-shadow:0 3px 0 #1A5E9E}
+.g-plus.food{background:var(--g-green);color:#00150A;box-shadow:0 3px 0 #13804C}
+.g-plus:active{transform:translateY(2px) scale(.95)}
+
+/* ---- cards ---- */
+.g-card{background:var(--g-card);border:1px solid var(--g-card-line);border-radius:var(--g-r);padding:14px}
+.g-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}
+.g-h b{font-size:15px;font-weight:900}
+.g-h small{font-size:11.5px;color:var(--text-3);font-weight:600;text-align:end}
+.g-link{background:none;border:0;padding:0;color:var(--accent);font-weight:800;font-size:12px;white-space:nowrap}
+.g-days{display:flex;justify-content:space-between;gap:4px}
+.g-day{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;font-weight:700;color:var(--text-3);font-size:11px}
+.g-day i{display:grid;place-items:center;width:min(36px,9.2vw);height:min(36px,9.2vw);border-radius:50%;font-style:normal;font-size:15px;background:#1E1E26}
+.g-day.done i{background:linear-gradient(160deg,#FF8A2E,#FF5C00);color:#1A0700;font-weight:900;box-shadow:0 3px 0 #A83A00}
+.g-day.today:not(.done) i{background:transparent;border:2px dashed var(--accent)}
+.g-day.today small{color:var(--text)}
+.g-day.future i{opacity:.55}
+
+/* ---- the challenge ---- */
+.g-ch{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:linear-gradient(135deg,#1D1533,#151320);border-color:#33285A}
+.g-ch-ico{flex:none;width:50px;height:50px;border-radius:16px;display:grid;place-items:center;font-size:24px;background:linear-gradient(160deg,#B48CFF,#7B4DFF);box-shadow:0 4px 0 #4A2BA8}
+.g-ch .grow{flex:1;min-width:0}
+.g-kicker{display:block;font-size:10.5px;font-weight:900;color:var(--g-purple);letter-spacing:.04em}
+.g-ch b{display:block;font-size:15px;font-weight:900;line-height:1.25}
+.g-ch p{margin:3px 0 0;font-size:12px;color:#BDB3DA;line-height:1.4}
+.g-ch-n{display:block;font-size:11px;color:#BDB3DA;font-weight:700;margin-top:4px}
+.g-ch-done{flex:none;font-weight:900;color:var(--g-green);font-size:14px}
+.g-ch.done{background:linear-gradient(135deg,#132A20,#111A16);border-color:#1F4A35}
+.g-ch.done .g-ch-ico{background:linear-gradient(160deg,#5BF0AA,#1FB86E);box-shadow:0 4px 0 #13804C}
+.g-ch > .g-link{flex-basis:100%;text-align:start;color:var(--g-purple)}
+.g-bar{height:8px;border-radius:8px;background:#2A2240;margin-top:8px;overflow:hidden}
+.g-bar span{display:block;height:100%;border-radius:8px;background:var(--g-purple);transition:width .5s var(--ease)}
+.g-ch.done .g-bar span{background:var(--g-green)}
+.g-bar.mini{height:5px;margin-top:6px;background:#24242C;width:80%}
+.g-bar.mini span{background:var(--accent)}
+
+/* ---- badges ---- */
+.g-badge-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.g-badge{display:flex;flex-direction:column;align-items:center;text-align:center;padding:8px 4px;border-radius:16px;background:#18181E}
+.g-medal{
+  width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font-size:23px;margin-bottom:6px;
+  background:radial-gradient(circle at 35% 30%,#FFE08A,#E09A10 60%,#B87400);box-shadow:0 3px 0 #7A4A00,0 0 18px rgba(255,190,60,.25)
+}
+.g-badge b{font-size:12.5px;font-weight:900;line-height:1.2}
+.g-badge small{font-size:10.5px;color:var(--text-3);font-weight:600;line-height:1.3;margin-top:2px}
+.g-badge.lock .g-medal{background:#26262E;box-shadow:none;filter:grayscale(1);opacity:.55}
+.g-badge.lock b{color:var(--text-2)}
+.g-shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+
+/* ---- sheets ---- */
+.g-lvl-big{display:flex;align-items:center;gap:14px}
+.g-lvl-big .ketli{width:96px;height:100px;flex:none}
+.g-lvl-big b{display:block;font-size:30px;font-weight:900}
+.g-lvl-big small{color:var(--text-3);font-weight:600}
+.g-points{display:flex;flex-direction:column;gap:1px;border-radius:16px;overflow:hidden;background:var(--line-soft)}
+.g-points div{display:flex;justify-content:space-between;padding:10px 12px;background:var(--surface-2);font-size:13.5px;font-weight:600}
+.g-points b{color:var(--accent);font-weight:900}
+.g-stages{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;text-align:center}
+.g-stages .ketli{width:100%;height:auto;aspect-ratio:120/124;opacity:.35;filter:grayscale(1)}
+.g-stages .on .ketli{opacity:1;filter:none}
+.g-stages small{font-size:10px;color:var(--text-3);font-weight:700}
+.g-fire-big{font-size:54px;font-weight:900;text-align:center;color:var(--g-or2)}
+
+/* ---- the rest of home, softened to match ---- */
+.home .quick-tile,.home .func-wide,.home .weigh-prompt,.home .list-link,.home .day-card{border-radius:18px;overflow:hidden}
+.home .today-list{border-radius:18px;overflow:hidden}
+
+@media (prefers-reduced-motion:reduce){
+  .g-buddy .ketli,.g-shadow,.k-eyes,.k-z,.k-drop,.k-conf,.k-flame,.g-ring-arc,.mood-party .ketli,.mood-fire .ketli,.g-buddy.boing .ketli,.g-bubble.pop{animation:none!important}
+}

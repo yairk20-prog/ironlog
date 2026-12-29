@@ -22,6 +22,8 @@ async function visibleEmoji(page) {
     let n;
     while ((n = walk.nextNode())) {
       const t = n.nodeValue.trim();
+      /* v5.27: the home screen is allowed its emoji (see geometry below). */
+      if (n.parentElement?.closest('.home')) continue;
       if (t && re.test(t)) hits.push(t.slice(0, 40));
     }
     return hits;
@@ -112,10 +114,14 @@ async function main() {
   await shot(page, '05-home');
   out.homeEmoji = await visibleEmoji(page);
 
-  /* ---------- 3. geometry: nothing is rounded ---------- */
+  /* ---------- 3. geometry: nothing is rounded ----------
+     Since v5.27 the home screen ("היום") is deliberately playful — rounded
+     cards, Ketli, emoji — at the user's request; the rule still holds for
+     every screen that has not been redone yet. */
   out.roundedElements = await page.evaluate(() => {
     const bad = [];
     document.querySelectorAll('.btn,.card,.chip,.list-link,.day-card,.ex-thumb,input').forEach((n) => {
+      if (n.closest('.home')) return;
       const r = getComputedStyle(n).borderTopLeftRadius;
       if (parseFloat(r) > 0.5) bad.push(`${n.className}:${r}`);
     });

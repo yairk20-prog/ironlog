@@ -128,6 +128,9 @@ let hapticsOn = true;
 export const setHaptics = (on) => { hapticsOn = !!on; };
 export function buzz(pattern = 12) {
   if (!hapticsOn) return;
+  /* Before the first tap of the visit the browser refuses (and logs an
+     error); nothing would buzz anyway, so don't ask. */
+  if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
   try { navigator.vibrate?.(pattern); } catch { /* unsupported */ }
 }
 

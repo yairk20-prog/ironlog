@@ -51,7 +51,9 @@ export const ctx = {
   reload,
   setTitle,
   setActions,
-  saveSetting
+  saveSetting,
+  /** Open a quick-add flow (water, food, saved, photo) on the nutrition screen. */
+  quick: (kind) => handleQuick(kind)
 };
 
 let currentRoute = 'home';

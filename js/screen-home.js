@@ -1,9 +1,11 @@
 /* ==========================================================================
-   screen-home.js — "היום": what to train next, streak, week strip, quick stats.
+   screen-home.js — "היום": Ketli and the day's game (home-game.js), what to
+   train next, off-plan starts, and the last few sessions.
    ========================================================================== */
 
 import * as db from './db.js';
 import { el, icon, ICONS, openSheet } from './ui.js';
+import { homeGame } from './home-game.js';
 import {
   DAY_TYPES, VENUES, VENUE_DAYS, restFor, goalList, resolveGoal, templateForIndex, planSlots, venueToday, sessionName, CHALLENGES,
   TEMPLATES, FUNCTIONAL, dayAt
@@ -12,11 +14,11 @@ import { CARDIO, getActiveCardio, cardioElapsed, cardioPic, cardioLine, cardioDa
 import { dayCard, restDayCard, cardioDayCard } from './screen-plan.js';
 import { exerciseName, search, CATEGORIES } from './exercises.js';
 import { frameUrl, hasImages, thumb } from './media.js';
-import { fmtDuration, todayISO, HEB_DAYS } from './logic.js';
+import { fmtDuration, todayISO } from './logic.js';
 import { weighIns, weightStats, weighSheet } from './progress.js';
 import {
   getActive, nextUp, createFromTemplate, createFreeWorkout, createChallenge,
-  createQuickWorkout, challengeBest, advanceRotation, recentWorkouts, workoutSummary, streak
+  createQuickWorkout, challengeBest, advanceRotation, recentWorkouts, workoutSummary
 } from './session.js';
 
 export async function render(ctx) {
@@ -26,14 +28,21 @@ export async function render(ctx) {
     new Date().toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long' })
   );
 
-  const wrap = el('div', { class: 'stack' });
+  const wrap = el('div', { class: 'stack home' });
 
   const active = await getActive();
   const cardio = await getActiveCardio();
   const up = await nextUp(settings);
   const done = await recentWorkouts(60);
-  const stk = await streak();
   const venue = venueToday(settings, todayISO());
+
+  /* Ketli, the level and the streak above the hero; today's rings, the
+     week, the challenge and the badges right under it — the reasons to
+     open the app on a day there is nothing to log. */
+  const planned = up.template ? sessionName(up.template, venue)
+    : up.cardio ? CARDIO[plannedProgram(settings)]?.name || 'אירובי' : null;
+  const g = await homeGame(ctx, { active: !!(active || cardio), planned, rest: !up.template && !up.cardio });
+  wrap.appendChild(g.top);
 
   /* ---- hero: resume or start ---- */
   wrap.appendChild(active
@@ -45,6 +54,7 @@ export async function render(ctx) {
         : up.cardio
           ? heroPlannedCardio(ctx, up)
           : heroRest(ctx, up));
+  wrap.appendChild(g.below);
 
   /* A way out of the plan that doesn't require being on a rest day for it:
      a stretch, a posture session, a run, a really quick pass at whatever's
@@ -126,19 +136,6 @@ export async function render(ctx) {
   /* Everything below is a progress report, and a progress report with no
      progress in it is noise. It appears as there is something to say. */
   if (done.length) {
-    const week = done.filter((w) => withinDays(w.date, 7));
-    const weekVolume = (await Promise.all(week.map((w) => workoutSummary(w.id))))
-      .reduce((s, x) => s + x.volume, 0);
-
-    wrap.appendChild(el('div', { class: 'stats' }, [
-      stat(String(stk), 'רצף ימים'),
-      stat(String(week.length), 'אימונים השבוע'),
-      stat(weekVolume >= 1000 ? `${(weekVolume / 1000).toFixed(1)}ט׳` : String(Math.round(weekVolume)), 'נפח שבועי')
-    ]));
-
-    wrap.appendChild(el('div', { class: 'section-title', text: '7 הימים האחרונים' }));
-    wrap.appendChild(weekStrip(done));
-
     wrap.appendChild(el('div', { class: 'section-title', text: 'אימונים אחרונים' }));
     for (const w of done.slice(0, 3)) {
       const sum = await workoutSummary(w.id);
@@ -432,35 +429,4 @@ function freeSheet(ctx) {
     paint(search('', { cat: 'Bodyweight' }));
     return box;
   });
-}
-
-/* ---------- bits ---------- */
-
-const stat = (value, label) => el('div', { class: 'stat' }, [
-  el('b', { class: 'num', text: value }),
-  el('span', { text: label })
-]);
-
-function weekStrip(done) {
-  const doneDates = new Map(done.map((w) => [w.date, w]));
-  const strip = el('div', { class: 'week' });
-  const today = todayISO();
-  for (let i = 6; i >= 0; i--) {
-    const d = new Date();
-    d.setDate(d.getDate() - i);
-    const iso = todayISO(d);
-    const w = doneDates.get(iso);
-    strip.appendChild(el('div', {
-      class: `day${w ? ' done' : ''}${iso === today ? ' today' : ''}${!w && iso !== today ? ' rest' : ''}`
-    }, [
-      el('small', { text: HEB_DAYS[d.getDay()] }),
-      el('b', { text: w ? (DAY_TYPES[w.type]?.short || '✓') : String(d.getDate()) })
-    ]));
-  }
-  return strip;
-}
-
-function withinDays(iso, days) {
-  const then = new Date(`${iso}T00:00:00`).getTime();
-  return Date.now() - then <= days * 86400000;
 }
