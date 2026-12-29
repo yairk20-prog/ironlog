@@ -72,7 +72,7 @@ export function stageOf(L) {
   if (L >= 3) return 1;    // headband
   return 0;
 }
-export const STAGE_NAMES = ['קטלי הקטנה', 'עם סרט זיעה', 'עם מגני יד', 'עם מדליה', 'עם גלימה', 'עם כתר'];
+export const STAGE_NAMES = ['רק התחילה', 'עם סרט זיעה', 'עם מגני יד', 'עם מדליה', 'עם גלימה', 'עם כתר'];
 
 /* ---------- the week ---------- */
 

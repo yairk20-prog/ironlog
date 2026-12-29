@@ -129,6 +129,8 @@ async function main() {
     challenge: document.querySelector('.g-ch b')?.textContent,
     badges: document.querySelectorAll('.g-badges .g-badge').length,
     bubble: document.querySelector('.g-bubble')?.textContent,
+    /* the app's icon rule outlines every svg in white; Ketli must opt out */
+    outline: getComputedStyle(document.querySelector('.g-buddy .ketli path')).stroke,
     heroFirstAfterGame: !!document.querySelector('.home > .g-head + .hero'),
     startBtn: document.querySelector('.home .hero .btn.primary')?.textContent
   }));
@@ -255,6 +257,7 @@ async function main() {
     !f.challenge && 'no daily challenge',
     f.badges !== 3 && `badge preview: ${f.badges}`,
     !f.bubble && 'Ketli says nothing',
+    f.outline !== 'none' && `Ketli is drawn with the icon outline: ${f.outline}`,
     !f.heroFirstAfterGame && 'the workout hero should come right after Ketli',
     !/התחל אימון/.test(f.startBtn || '') && `start button: ${f.startBtn}`,
     out.bubbleAfterPoke === before && 'Ketli did not answer a tap',
